@@ -1,56 +1,120 @@
-# AquaCrop – Intelligent Irrigation Simulator
+# AquaCrop - Intelligent Irrigation Simulator
 
-Smarter Water. Healthier Crops. A browser app that simulates irrigation with recursive algorithms and turns the simulation into procedural music.
+AquaCrop is a responsive, browser-based agricultural dashboard that combines a recursive irrigation simulation, soil analytics, strategy optimization, and simulation-driven procedural audio.
 
-Built with plain JavaScript, HTML5 Canvas, SVG and the Web Audio API. No backend, no paid APIs, no runtime dependencies. (This is not the React + Vite + Tailwind stack from the original brief.)
+**Tagline:** Smarter Water. Healthier Crops.
 
-## Run
+The app runs entirely in the browser. It uses no backend, paid API, or external runtime library.
 
+## Features
+
+- Interactive 8 x 8 demonstration field with configurable rows and columns
+- Recursive spatial subdivision and water distribution
+- Step-by-step, paused, and continuous simulation controls
+- Clickable field zones with moisture and water details
+- Soil moisture heatmap and distribution analytics
+- Uniform, zone-based, and demand-based irrigation comparison
+- Procedural music generated from simulation recordings
+- Web Audio playback, volume and tempo controls, and WAV export
+- LocalStorage save, load, rename, duplicate, and delete actions
+- CSV zone export and plain-text report export
+- Light, dark, and system theme options
+- Responsive desktop, tablet, and mobile layout
+
+## Master Prompt
+
+The original project specification is maintained in [`master.txt`](master.txt). It defines the intended product behavior, architecture, algorithms, UI, and deliverables.
+
+The current implementation follows that specification with one stack difference: it uses plain JavaScript, HTML5 Canvas, SVG, and Web Audio instead of React, Vite, and Tailwind CSS.
+
+## Quick Start
+
+Requirements: Node.js and npm.
+
+```bash
+npm install
+npm start
 ```
-npm start            # serves the folder (npx serve .); or: python3 -m http.server 8000
-npm install          # only needed for tests (jsdom)
-npm test             # 13 engine, audio and full-UI integration tests
-npm run build:single # writes dist/aquacrop-single.html (everything inlined)
+
+Open the local URL shown by the serve command, usually `http://localhost:3000`.
+
+You can also run the app without the npm server:
+
+```bash
+python -m http.server 8000
 ```
 
-Open the served URL. Press **Run Simulation** on the dashboard, or open **Field Simulator**.
+Then open `http://localhost:8000`.
 
-## Structure
+## Test
 
-```
-index.html                    app shell; loads the scripts below in order
-src/styles.css                theme tokens (light/dark) and layout
-src/engine/recursiveEngine.js subdivide, allocate, traverse, step, compare (no DOM)
-src/audio/musicEngine.js      compose from simulation recordings, synth graph, scheduler (no DOM)
-src/audio/audioExport.js      OfflineAudioContext render, WAV encoder, zip, save
-src/app/core.js               helpers, moisture categories, seeded RNG
-src/app/dashboard.js          dashboard page
-src/app/simulator.js          Field Simulator page and canvas
-src/app/navigation.js         page switching
-src/app/analytics.js          Soil Analytics page
-src/app/optimizer.js          Irrigation Optimizer page
-src/app/studio.js             Soundscape Studio page
-src/app/main.js               start-up
-tests/integration.test.js     engine, audio and jsdom UI tests
-scripts/build-single.mjs      inlines the project into one HTML file
+Run the engine, audio, export, and UI integration tests:
+
+```bash
+npm test
 ```
 
-Scripts are classic (non-module) files that share one global scope, so the load order in `index.html` matters.
+The test suite boots the real `index.html` in jsdom and verifies navigation, simulation controls, analytics, optimization, saved simulations, sound generation, and WAV export.
 
-## Model (simplified, not scientifically validated)
+## Build a Standalone HTML File
 
-1 L raises a zone's moisture by 1 %. Water reaching a zone h hops from the source is `allocated × 0.96^h`. The zone absorbs `min(that × absorption, 100 − moisture)`; the rest is runoff. Each step moisture drops by an evaporation term set by soil type. Recursion depth is capped at 8 and inputs are validated.
+```bash
+npm run build:single
+```
 
-## Music mapping
+This creates `dist/aquacrop-single.html`, with the application's scripts and styles inlined.
 
-Flow rate → notes per bar · water reaching a zone → loudness · hops from source → pitch · network branching → chords · moisture distribution → pad layers · one simulation step → one bar.
+## Using the Demo
 
-## WAV export
+1. Open **Dashboard**.
+2. Select **Load Demo Simulation**.
+3. Open **Field Simulator** and inspect the field by selecting a zone.
+4. Use **Step** or **Start** to run the recursive simulation.
+5. Open **Soil Analytics** or **Irrigation Optimizer** to inspect the results.
+6. Open **Soundscape Studio** to generate music from the recorded simulation.
+7. Use **Export WAV** to render and download an audio file.
 
-The piece is rendered with `OfflineAudioContext` and encoded as 16-bit PCM WAV. In a normal browser it downloads `aquacrop-soundscape.wav`. Inside the hosted Claude artifact only certain file types can be saved, so there it is saved as a zip containing the WAV.
+## Project Structure
 
-## Scope notes
+```text
+index.html                  Application shell and script load order
+src/styles.css              Theme variables and responsive layout
+src/app/                   Dashboard, navigation, pages, and UI helpers
+src/engine/                Recursive field and irrigation calculations
+src/audio/                 Procedural composition and WAV export
+tests/integration.test.js   Engine and browser UI integration tests
+scripts/build-single.mjs    Standalone HTML build script
+master.txt                  Original development master prompt
+dist/aquacrop-single.html   Generated standalone build
+```
 
-- The Reports page exports zone data as CSV and a plain-text report; PDF export is not implemented.
-- The frontend uses plain JavaScript, HTML5 Canvas, SVG and the Web Audio API rather than React, Vite or Tailwind CSS.
-- Simulation results are illustrative and are not scientifically validated.
+## Simulation Model
+
+The values are illustrative and are **not scientifically validated**.
+
+- The field is divided into connected rectangular regions through recursive spatial subdivision.
+- Water is distributed through the irrigation network according to available supply, zone demand, flow, and distance from the central source.
+- Soil absorption limits moisture gain.
+- Moisture decreases by a small, soil-dependent evaporation amount between steps.
+- Recursion depth is capped, and field and numerical inputs are validated.
+
+## Sound Mapping
+
+The procedural soundscape is composed directly from simulation recordings:
+
+| Irrigation data | Music parameter |
+|---|---|
+| Flow rate | Rhythm density |
+| Water received | Note intensity |
+| Distance from source | Pitch |
+| Network branching | Harmony |
+| Soil moisture distribution | Ambient pad layers |
+| Simulation step | Composition bar |
+
+The composition does not depend on copyrighted recordings or an external music API.
+
+## Scope Notes
+
+- Reports export zone data as CSV and export the report as text; PDF generation is not implemented.
+- Saved simulations use browser LocalStorage.
+- The app is a frontend prototype, not a field calibration or agricultural advisory system.
