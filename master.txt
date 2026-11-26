@@ -1,0 +1,727 @@
+PROJECT: AQUACROP
+Intelligent Irrigation Simulator
+Frontend Development Master Prompt
+
+Act as a senior frontend engineer, UI/UX designer, creative technologist, and agricultural simulation interface specialist.
+
+Your task is to build a complete, visually stunning, interactive, responsive web application named AquaCrop – Intelligent Irrigation Simulator.
+
+This is a frontend development project for a competitive hackathon called Recursive Soundscapes.
+
+The application must combine:
+
+Smart irrigation simulation.
+
+Recursive mathematical algorithms.
+
+Interactive agricultural field visualization.
+
+Soil moisture monitoring.
+
+Water distribution analysis.
+
+Procedural music generation.
+
+Audio playback and WAV export.
+
+IMPORTANT: Build a functional frontend prototype, not a static landing page or a collection of decorative cards.
+
+
+
+1. TECHNOLOGY STACK
+Use the following technologies:
+
+React.js
+
+Vite
+
+JavaScript (ES6+)
+
+Tailwind CSS
+
+HTML5 Canvas API
+
+Web Audio API
+
+OfflineAudioContext
+
+Lucide React Icons
+
+Recharts for charts
+
+LocalStorage for saving configurations
+
+Do not use TypeScript.
+
+Do not use a backend or paid APIs.
+
+Do not use unnecessary libraries.
+
+All core simulation features must work locally in the browser.
+
+
+
+2. BRAND IDENTITY
+Product Name: AquaCrop
+
+Tagline: Smarter Water. Healthier Crops.
+
+Product Description: An intelligent irrigation simulation platform that visualizes water distribution across agricultural fields using recursive algorithms and converts simulation behavior into procedural ambient music.
+
+Brand personality:
+
+Scientific
+
+Agricultural
+
+Futuristic
+
+Sustainable
+
+Intelligent
+
+Minimalist
+
+Visual direction: Create a premium agricultural technology dashboard inspired by modern digital twin platforms, scientific visualization software, and precision agriculture applications.
+
+Color palette:
+
+Deep Forest Green: #123C2E
+
+Primary Green: #21865B
+
+Aqua Blue: #35B9C8
+
+Light Background: #F5F8F5
+
+White: #FFFFFF
+
+Dark Background: #101C19
+
+Warning Amber: #E7A83E
+
+Danger Red: #D9534F
+
+Use green and aqua blue as primary colors.
+
+Typography: Use Inter or Manrope for English text.
+
+Use a clean, consistent spacing system, subtle shadows, rounded cards, smooth transitions, and professional data visualization.
+
+Support both light and dark themes.
+
+
+
+3. APPLICATION STRUCTURE
+Build a responsive application with the following pages:
+
+Dashboard
+
+Field Simulator
+
+Soil Analytics
+
+Irrigation Optimizer
+
+Soundscape Studio
+
+Saved Simulations
+
+Settings
+
+Use a modern sidebar navigation on desktop and a responsive navigation system on mobile.
+
+Include a top navigation bar containing:
+
+AquaCrop logo
+
+Current simulation name
+
+Notification icon
+
+Theme toggle
+
+User profile placeholder
+
+All navigation elements must work.
+
+
+
+4. DASHBOARD
+Create a professional agricultural analytics dashboard.
+
+Include:
+
+A. Welcome Section
+
+Heading: Welcome to AquaCrop
+
+Subtitle: Monitor, simulate, and optimize your irrigation system.
+
+New Simulation button
+
+View Reports button
+
+B. Statistics Cards
+
+Display:
+
+Total Field Area
+
+Average Soil Moisture
+
+Total Water Distributed
+
+Water Efficiency
+
+Use realistic sample values clearly labeled as demonstration data.
+
+C. Field Overview
+
+Show an interactive miniature agricultural field with different moisture levels.
+
+D. Irrigation Performance Chart
+
+Display water distribution over time using Recharts.
+
+E. Soil Moisture Overview
+
+Show moisture distribution across different field zones.
+
+F. Recent Simulations
+
+Display previously saved simulations with:
+
+Simulation name
+
+Date
+
+Field size
+
+Water usage
+
+Average moisture
+
+View button
+
+G. Quick Actions
+
+Create New Field
+
+Run Simulation
+
+Open Soundscape Studio
+
+View Analytics
+
+
+
+5. FIELD SIMULATOR
+This is the most important part of the application.
+
+Build an interactive agricultural field visualization using HTML Canvas.
+
+The field should be represented as a rectangular grid divided into smaller agricultural zones.
+
+Each zone must have:
+
+Unique ID
+
+Soil moisture
+
+Water requirement
+
+Water received
+
+Soil absorption rate
+
+Zone status
+
+Use a visually attractive top-down field representation.
+
+Moisture color mapping:
+
+Very Dry: Red
+
+Dry: Orange
+
+Optimal: Green
+
+Wet: Blue
+
+Excess Water: Dark Blue
+
+Allow users to click individual zones and inspect their properties.
+
+Provide controls for:
+
+Field Width
+
+Field Height
+
+Number of Rows
+
+Number of Columns
+
+Initial Soil Moisture
+
+Soil Type
+
+Soil Absorption Rate
+
+Irrigation Water Supply
+
+Water Flow Rate
+
+Recursive Depth
+
+Include:
+
+Generate Field button
+
+Start Simulation button
+
+Pause button
+
+Reset button
+
+Step-by-Step Simulation button
+
+Display the irrigation network visually.
+
+Show water entering from the main source and distributing across field zones.
+
+Animate water movement between zones.
+
+Add smooth transitions when moisture levels change.
+
+Include a legend explaining all field colors.
+
+
+
+6. RECURSIVE SIMULATION ENGINE
+Create a dedicated JavaScript simulation engine.
+
+Implement actual recursive functions.
+
+Required algorithm concepts:
+
+A. Recursive Spatial Subdivision
+
+Divide the agricultural field into smaller regions recursively.
+
+B. Recursive Water Distribution
+
+Distribute water through connected field regions while respecting water availability and zone requirements.
+
+C. Recursive Network Traversal
+
+Traverse the irrigation network to simulate water movement.
+
+D. Soil Moisture Calculation
+
+Calculate moisture changes based on:
+
+Water received
+
+Soil absorption
+
+Water loss
+
+Initial moisture
+
+Use a simplified and clearly defined mathematical model.
+
+Do not pretend the simulation is scientifically validated.
+
+Keep all simulation calculations separate from React components.
+
+Suggested files:
+
+src/engine/recursiveEngine.js src/engine/waterDistribution.js src/engine/soilSimulation.js src/engine/irrigationOptimizer.js
+
+Provide reusable functions with clean inputs and outputs.
+
+Avoid infinite recursion.
+
+Include recursion depth limits and input validation.
+
+
+
+7. SOIL ANALYTICS PAGE
+Create a scientific analytics dashboard.
+
+Include:
+
+A. Soil Moisture Heatmap
+
+Display the field as a color-coded grid.
+
+B. Moisture Distribution Chart
+
+Show the percentage of:
+
+Very Dry Zones
+
+Dry Zones
+
+Optimal Zones
+
+Wet Zones
+
+Excess Water Zones
+
+C. Water Requirement Analysis
+
+Show how much water each zone needs.
+
+D. Soil Comparison
+
+Allow users to compare different soil types.
+
+Include these demonstration soil types:
+
+Sandy Soil
+
+Loamy Soil
+
+Clay Soil
+
+E. Field Health Summary
+
+Display:
+
+Average moisture
+
+Lowest moisture
+
+Highest moisture
+
+Water deficit
+
+Excess water
+
+All analytics must update when the simulation changes.
+
+
+
+8. IRRIGATION OPTIMIZER
+Create an interactive optimization interface.
+
+Allow users to compare:
+
+Uniform Irrigation
+
+Zone-Based Irrigation
+
+Demand-Based Irrigation
+
+For each strategy calculate:
+
+Total water supplied
+
+Water utilization
+
+Estimated water loss
+
+Moisture balance
+
+Number of under-watered zones
+
+Display comparison charts and a recommended strategy.
+
+Use a simple, transparent mathematical model.
+
+Clearly label estimated values as simulated results.
+
+The recommendation must be based on calculated simulation outputs, not hardcoded claims.
+
+
+
+9. SOUNDSCAPE STUDIO
+This feature is mandatory for the Recursive Soundscapes hackathon.
+
+Create a beautiful music-generation workspace.
+
+Visual design: A dark futuristic music studio with an animated waveform, audio visualization, and a live simulation connection.
+
+Use the Web Audio API.
+
+Map irrigation simulation data to musical parameters:
+
+Water flow rate → Musical rhythm
+
+Water quantity → Sound intensity
+
+Recursive depth → Pitch variation
+
+Branching structure → Harmony
+
+Soil moisture distribution → Ambient layers
+
+Create procedural sounds using oscillators, gain nodes, filters, and scheduled audio events.
+
+Do not depend on copyrighted songs or external music APIs.
+
+Include:
+
+Generate Music
+
+Play
+
+Pause
+
+Stop
+
+Regenerate
+
+Volume Control
+
+Tempo Control
+
+Instrument Selection
+
+Soundscape Duration
+
+WAV Export
+
+Include a live visualization of the generated composition.
+
+The music must be generated from the actual simulation output.
+
+A random music generator disconnected from the recursive algorithm is not acceptable.
+
+Use OfflineAudioContext to render audio and implement a working WAV export feature.
+
+Ensure audio starts only after user interaction.
+
+
+
+10. SIMULATION REPORTS
+Create a report interface containing:
+
+Simulation Overview
+
+Field Configuration
+
+Water Distribution
+
+Soil Moisture Analysis
+
+Irrigation Efficiency
+
+Strategy Comparison
+
+Recommendations
+
+Allow users to export a report as PDF if feasible.
+
+Also provide CSV export for field-zone data.
+
+
+
+11. SAVED SIMULATIONS
+Use LocalStorage.
+
+Allow users to:
+
+Save simulations
+
+Rename simulations
+
+Load saved simulations
+
+Delete simulations
+
+Duplicate configurations
+
+Persist the simulation parameters and results.
+
+Handle missing or corrupted LocalStorage data safely.
+
+
+
+12. INTERACTION AND UX REQUIREMENTS
+Every visible button must perform a meaningful action.
+
+All forms must validate input.
+
+Use loading indicators during simulations.
+
+Show success and error messages.
+
+Add empty states.
+
+Add tooltips for scientific terms.
+
+Use smooth transitions without excessive animation.
+
+Ensure the dashboard works on:
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+
+Do not create fake functionality.
+
+If a feature is not implemented, do not display it as functional.
+
+
+
+13. COMPONENT ARCHITECTURE
+Use reusable components.
+
+Suggested structure:
+
+src/ components/ Sidebar.jsx Topbar.jsx StatCard.jsx FieldCanvas.jsx FieldControls.jsx MoistureLegend.jsx MoistureChart.jsx WaterFlowAnimation.jsx AudioPlayer.jsx SimulationCard.jsx Modal.jsx
+
+pages/ Dashboard.jsx FieldSimulator.jsx SoilAnalytics.jsx IrrigationOptimizer.jsx SoundscapeStudio.jsx SavedSimulations.jsx Settings.jsx
+
+engine/ recursiveEngine.js waterDistribution.js soilSimulation.js irrigationOptimizer.js
+
+audio/ musicEngine.js audioExport.js
+
+utils/ calculations.js storage.js validation.js
+
+App.jsx main.jsx index.css
+
+You may improve this structure when necessary.
+
+
+
+14. PERFORMANCE REQUIREMENTS
+Avoid unnecessary React re-renders.
+
+Use Canvas for large field visualizations.
+
+Keep simulation logic independent from UI.
+
+Use requestAnimationFrame for animation.
+
+Clean up audio nodes and animation loops.
+
+Limit recursion depth.
+
+Validate all numerical inputs.
+
+Avoid memory leaks.
+
+Keep the application responsive.
+
+
+
+15. DEMONSTRATION MODE
+Provide a preloaded sample agricultural field.
+
+Use a sample field with:
+
+8 rows
+
+8 columns
+
+Mixed soil moisture
+
+One central irrigation source
+
+Different water requirements across zones
+
+Add a button named Load Demo Simulation.
+
+When clicked, it should load the demonstration field and allow users to run the simulation immediately.
+
+The demo should showcase:
+
+Recursive field subdivision.
+
+Water distribution.
+
+Soil moisture changes.
+
+Moisture heatmap.
+
+Generated soundscape.
+
+Audio export.
+
+
+
+16. IMPORTANT DEVELOPMENT RULES
+Build the actual application, not just a design mockup.
+
+Do not create a single-page static landing page.
+
+Do not use placeholder buttons.
+
+Do not hardcode simulation results that should be calculated.
+
+Keep components reusable.
+
+Keep the code clean and simple.
+
+Do not add unnecessary comments.
+
+Do not introduce unnecessary dependencies.
+
+Use realistic demonstration data.
+
+Ensure all navigation works.
+
+Ensure the application runs without console errors.
+
+Implement actual recursive algorithms.
+
+Ensure music generation depends on simulation data.
+
+Make the interface visually impressive enough for a competitive hackathon presentation.
+
+
+
+17. FINAL DELIVERABLES
+Produce:
+
+Complete React + Vite frontend project.
+
+Fully responsive UI.
+
+Interactive field simulator.
+
+Functional recursive simulation engine.
+
+Soil moisture heatmap.
+
+Irrigation optimization interface.
+
+Procedural music-generation engine.
+
+Working audio playback.
+
+Working WAV export.
+
+LocalStorage-based simulation management.
+
+Sample demonstration data.
+
+README with installation and execution instructions.
+
+First inspect the existing project files.
+
+If the project is empty, initialize the React + Vite application.
+
+If a project already exists, preserve useful existing code.
+
+Install only necessary dependencies.
+
+Build and test the application.
+
+Fix runtime errors before declaring completion.
+
+Do not stop after creating the dashboard. Complete the core interactive functionality.
+
+The final result should feel like a polished agricultural technology product ready for a live hackathon demonstration.
+
+Start implementation now.
+

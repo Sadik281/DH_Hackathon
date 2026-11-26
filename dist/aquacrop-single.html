@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaCrop – Intelligent Irrigation Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F5F8F5;--card:#fff;--ink:#123C2E;--mut:#5d7a6f;--line:#dce7df;--g:#21865B;--a:#35B9C8;--amb:#E7A83E;--red:#D9534F;--side:#123C2E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101C19;--card:#16282400;--card:#172b26;--ink:#e6f2ec;--mut:#8fb0a3;--line:#24413a;--side:#0b1412;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101C19;--card:#172b26;--ink:#e6f2ec;--mut:#8fb0a3;--line:#24413a;--side:#0b1412;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);transition:background .3s}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:var(--side);color:#cfe5da;padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0;transition:transform .25s;z-index:30}
+.logo{display:flex;gap:9px;align-items:center;font-weight:800;font-size:19px;color:#fff;padding:0 8px 18px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--g),var(--a));display:grid;place-items:center;font-style:normal}
+nav button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;color:inherit;padding:10px;border-radius:10px;text-align:left;font-weight:600;font-size:14px}
+nav button.on{background:rgba(53,185,200,.18);color:#fff}
+nav button:disabled{opacity:.45;cursor:not-allowed}
+nav small{margin-left:auto;font-size:10px;border:1px solid #ffffff44;border-radius:6px;padding:1px 5px}
+main{flex:1;min-width:0}
+header{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:20}
+header b{font-weight:800}.sim{color:var(--mut);font-size:13px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:1px solid var(--line);background:none;color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:16px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+#menu{display:none}
+.wrap{padding:24px;max-width:1200px;margin:auto}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:linear-gradient(120deg,var(--ink),var(--g) 70%,var(--a));color:#fff;border-radius:18px;padding:24px}
+:root[data-theme="dark"] .hero{background:linear-gradient(120deg,#0b2a21,var(--g) 75%,var(--a))}
+.hero h1{margin:0 0 4px;font-size:26px}.hero p{margin:0;opacity:.85}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:var(--g);color:#fff}
+.btn.w{background:#fff;color:#123C2E}.btn.o{background:none;border:1px solid #ffffff88;color:#fff}.btn.s{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;gap:16px;margin-top:16px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 3px #0000000d}
+.card h3{margin:0 0 12px;font-size:15px}
+.stat span{font-size:12px;color:var(--mut);border-bottom:1px dotted var(--mut);cursor:help}
+.stat b{display:block;font-size:26px;margin-top:6px}.stat em{font-size:11px;color:var(--mut);font-style:normal}
+canvas{width:100%;display:block;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:10px;color:var(--mut)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.info{margin-top:10px;font-size:13px;background:var(--bg);border-radius:10px;padding:10px;min-height:44px}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;margin:9px 0}
+.bar div{flex:1;height:10px;background:var(--bg);border-radius:6px;overflow:hidden}.bar div i{display:block;height:100%;transition:width .5s}
+.bar b{width:60px;text-align:right}.bar span{width:100px}
+.rows{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600}
+.qa{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.qa .btn{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.qa .btn:not(:disabled):hover{border-color:var(--a)}
+.empty{color:var(--mut);font-size:13px;text-align:center;padding:50px 10px}
+.tag{font-size:11px;background:var(--amb);color:#3a2a05;border-radius:6px;padding:2px 7px;font-weight:700;margin-left:6px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:50;font-size:14px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.sg{display:grid;gap:16px;grid-template-columns:minmax(260px,330px) 1fr;align-items:start}.ff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ff label{font-size:11px;color:var(--mut);display:grid;gap:4px;font-weight:600}.ff input,.ff select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.bt .btn{padding:9px 12px;font-size:13px}.zs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:var(--mut)}.zs b{display:block;font-size:17px;color:var(--ink)}
+.studio{background:#0b1412;color:#e6f2ec;border:1px solid #24413a;border-radius:18px;padding:18px}.studio .ff label{color:#8fb0a3}.studio .ff input,.studio .ff select{background:#101C19;color:#e6f2ec;border-color:#24413a}.studio input[type=range]{padding:0}.studio .btn.s{color:#e6f2ec;border-color:#2d5248}.studio canvas{cursor:default}
+.chip{font-size:12px;background:#16322b;border-radius:20px;padding:5px 12px;color:#7fe0ea}.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;font-size:12px;color:#8fb0a3}.mm b{display:block;color:#e6f2ec;font-size:15px}
+.hm{display:grid;gap:3px}.hm div{aspect-ratio:1;border-radius:6px;color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;transition:background .4s}
+.cmp td b{font-weight:800}.bar2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px}
+@media(max-width:900px){.sg{grid-template-columns:1fr}}
+@media(max-width:900px){aside{position:fixed;transform:translateX(-100%)}aside.open{transform:none}#menu{display:block}header{padding:10px 14px}.wrap{padding:14px}.sim{display:none}header b{flex:1}}
+</style></head><body>
+<div class="app">
+<aside id="side"><div class="logo"><i>💧</i>AquaCrop</div><nav id="nav"></nav></aside>
+<main>
+<header><button class="ib" id="menu" aria-label="Menu">☰</button><b>AquaCrop</b><span class="sim" id="simname"></span>
+<button class="ib" id="bell" aria-label="Notifications">🔔</button><button class="ib" id="theme" aria-label="Toggle theme">◐</button><div class="av" title="Profile placeholder">AC</div></header>
+<div class="wrap" id="pDash">
+<section class="hero"><div><h1>Welcome to AquaCrop</h1><p>Monitor, simulate, and optimize your irrigation system.</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn w" id="newsim">New Simulation</button><button class="btn o" id="reports">View Reports</button><button class="btn" id="loaddemo" style="background:#E7A83E;color:#3a2a05">Load Demo Simulation</button></div></section>
+<div class="grid stats" id="stats"></div>
+<div class="grid two">
+<div class="card"><h3>Field Overview <span class="tag">Demo data</span></h3><canvas id="cv"></canvas>
+<div class="legend" id="legend"></div><div class="info" id="info">Click a zone to inspect it.</div></div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><h3>Irrigation Performance</h3><div id="chart"></div></div>
+<div class="card"><h3>Soil Moisture Overview</h3><div id="bars"></div></div></div></div>
+<div class="grid"><div class="card" id="recent"><h3>Recent Simulations <span class="tag">Demo data</span></h3><div class="rows" id="rt"></div></div>
+<div class="card"><h3>Quick Actions</h3><div class="grid qa" style="margin:0" id="qa"></div></div></div>
+</div>
+<div class="wrap" id="pSim" hidden></div>
+<div class="wrap" id="pAn" hidden></div>
+<div class="wrap" id="pOp" hidden></div>
+<div class="wrap" id="pSd" hidden></div>
+<div class="wrap" id="pRep" hidden></div>
+<div class="wrap" id="pSav" hidden></div>
+<div class="wrap" id="pSet" hidden></div>
+</main></div>
+<div id="toast"></div>
+<script>
+const AquaEngine=(()=>{
+const MAX_DEPTH=8,MAX_SIDE=16,HOP_LOSS=.04,D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const SOIL={Sandy:{a:1.3,e:.6},Loamy:{a:1,e:.35},Clay:{a:.6,e:.2}};
+const clamp=(v,a=0,b=100)=>Math.min(b,Math.max(a,v)),deficit=k=>Math.max(0,k.target-k.m);
+const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* Simplified model (not scientifically validated): 1 L raises a zone's moisture by 1 %.
+   Water reaching a zone h hops from the source = allocated*(1-HOP_LOSS)^h. The zone absorbs
+   min(that*absorption, 100-moisture); the rest is runoff. Each step moisture drops by soil.e*0.6 (evaporation). */
+function validate(c){const e=[],n=(k,lo,hi)=>{if(!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)e.push(k+" must be "+lo+"–"+hi)};
+n("rows",2,MAX_SIDE);n("cols",2,MAX_SIDE);n("m0",0,100);n("abs",10,100);n("pool",50,20000);n("flow",5,500);n("depth",1,MAX_DEPTH);if(!SOIL[c.soil])e.push("unknown soil type");return e}
+function subdivide(x,y,w,h,d){if(d<=0||d>MAX_DEPTH||(w<2&&h<2))return{x,y,w,h};
+if(w>=h&&w>=2){const k=w>>1;return{x,y,w,h,a:subdivide(x,y,k,h,d-1),b:subdivide(x+k,y,w-k,h,d-1)}}
+const k=h>>1;return{x,y,w,h,a:subdivide(x,y,w,k,d-1),b:subdivide(x,y+k,w,h-k,d-1)}}
+function create(cfg,rand=seeded(1)){const err=validate(cfg);if(err.length)throw new Error(err.join(", "));
+const{rows,cols}=cfg,s=SOIL[cfg.soil],cells=[];
+for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const m=clamp(cfg.m0+(rand()-.5)*30);cells.push({i:y*cols+x,id:"Z"+(y*cols+x+1),x,y,m,m0:m,d:m,target:45+rand()*15,got:0,abs:clamp(cfg.abs/100*s.a*(.85+rand()*.3),.05,1),kids:[],flow:0})}
+const src=cells[(rows>>1)*cols+(cols>>1)],seen=new Set([src.i]),q=[src];
+while(q.length){const a=q.shift();for(const[dx,dy]of D4){const nx=a.x+dx,ny=a.y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const b=cells[ny*cols+nx];if(seen.has(b.i))continue;seen.add(b.i);b.parent=a;a.kids.push(b);q.push(b)}}
+return{cfg,rows,cols,cells,src,root:subdivide(0,0,cols,rows,cfg.depth),pool:cfg.pool,step:0,sup:0,abs:0}}
+const cellsIn=(f,g)=>{const o=[];for(let y=g.y;y<g.y+g.h;y++)for(let x=g.x;x<g.x+g.w;x++)o.push(f.cells[y*f.cols+x]);return o};
+const weight=(f,g,mode)=>mode==="uniform"?g.w*g.h:cellsIn(f,g).reduce((a,k)=>a+deficit(k),0);
+/* B: recursive water distribution (uniform: equal per zone; zone: by regional need, even inside a region; demand: by each zone's deficit) - a region's water is split between its halves by weight; unused water passes to the sibling */
+function allocate(f,g,w,al,mode,depth=0){if(w<=0||depth>MAX_DEPTH+1)return 0;
+if(!g.a){const cs=cellsIn(f,g),dem=cs.reduce((a,k)=>a+deficit(k),0),wt=cs.map(k=>mode==="demand"?deficit(k):1),t=wt.reduce((a,b)=>a+b,0);if(mode!=="uniform"&&dem<=0)return 0;const u=mode==="uniform"?w:Math.min(w,dem);cs.forEach((k,i)=>al[k.i]=u*wt[i]/t);return u}
+const wa=weight(f,g.a,mode),wb=weight(f,g.b,mode);if(wa+wb<=0)return 0;
+const ua=allocate(f,g.a,w*wa/(wa+wb),al,mode,depth+1);return ua+allocate(f,g.b,w-ua,al,mode,depth+1)}
+/* C: recursive network traversal - walks the irrigation tree from the source, delivering water and recording flow per edge */
+function traverse(k,d,maxH,al,ctx){if(d>maxH)return 0;const a=al[k.i],got=Math.min(a*(1-HOP_LOSS)**d*k.abs,100-k.m);
+k.m+=got;k.got+=got;ctx.absorbed+=got;let s=a;for(const c of k.kids)s+=traverse(c,d+1,maxH,al,ctx);k.flow=s;return s}
+function step(f,mode="demand"){if(f.pool<.5)return{done:true,message:"Water supply exhausted – press Reset"};
+const w=Math.min(f.cfg.flow,f.pool),al=new Float64Array(f.cells.length),ctx={absorbed:0};f.cells.forEach(k=>k.flow=0);
+const used=allocate(f,f.root,w,al,mode),sent=traverse(f.src,0,f.cfg.depth*2,al,ctx),ev=SOIL[f.cfg.soil].e*.6;
+f.cells.forEach(k=>k.m=Math.max(0,k.m-ev));f.pool-=sent;f.sup+=sent;f.abs+=ctx.absorbed;f.step++;
+if(used<.5)return{done:true,message:"All zones reached their target"};
+if(sent<.5)return{done:true,message:"No zone within reach of the network – raise recursive depth"};
+return{done:false,sent,absorbed:ctx.absorbed}}
+function run(cfg,mode="demand",seed=1,maxSteps=60){const f=create(cfg,seeded(seed));let r;for(let i=0;i<maxSteps&&!(r=step(f,mode)).done;i++);
+const n=f.cells.length,av=f.cells.reduce((a,k)=>a+k.m,0)/n;return{mode,stdDev:Math.sqrt(f.cells.reduce((a,k)=>a+(k.m-av)**2,0)/n),steps:f.step,supplied:f.sup,absorbed:f.abs,lost:f.sup-f.abs,utilization:f.sup?f.abs/f.sup:0,
+avgMoisture:f.cells.reduce((a,k)=>a+k.m,0)/n,underWatered:f.cells.filter(k=>k.m<35).length,overWatered:f.cells.filter(k=>k.m>=80).length}}
+const compare=(cfg,seed=1,maxSteps=60)=>["uniform","zone","demand"].map(m=>run(cfg,m,seed,maxSteps));
+return{SOIL,MAX_DEPTH,validate,create,subdivide,allocate,traverse,step,run,compare,deficit}})();
+
+const Music=(()=>{
+const PENT=[0,2,4,7,9],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const semis=n=>Math.floor(n/5)*12+PENT[((n%5)+5)%5],hz=(root,n)=>root*2**(semis(n)/12);
+const catOf=m=>m<20?0:m<35?1:m<60?2:m<80?3:4;
+const INSTR={pluck:{type:"triangle",dec:.45,lp:3200,part:0,name:"Soft Pluck"},bell:{type:"sine",dec:1.2,lp:7000,part:2.76,name:"Water Bell"},marimba:{type:"sine",dec:.35,lp:5000,part:4,name:"Marimba"},synth:{type:"sawtooth",dec:.6,lp:1400,part:0,name:"Warm Synth"}};
+const snap=(f,r)=>({sent:r.sent,flows:f.cells.map(k=>k.flow),m:f.cells.map(k=>k.m)});
+/* Recursive walk of the irrigation tree: depth = hops from the source, b = number of branches at the node */
+function order(src){const o=[];(function w(k,d){o.push({i:k.i,d,b:k.kids.length});k.kids.forEach(c=>w(c,d+1))})(src,0);return o}
+/* Mapping: flow rate -> notes per bar (rhythm); water reaching a zone -> velocity; hops from source -> pitch;
+   branches -> chord tones; moisture categories -> sustained pad layers; each simulation step -> one bar. */
+function compose(f,rec,o){const cfg=f.cfg,nodes=order(f.src),bar=240/o.bpm,bars=Math.max(1,Math.floor(o.dur/bar)),
+div=clamp(Math.round(2+6*Math.log(cfg.flow/5)/Math.log(100)),2,8),ev=[],root=110;let maxD=0,branch=0,layers=0;
+for(let b=0;b<bars;b++){const s=rec[Math.min(rec.length-1,Math.floor(b*rec.length/bars))],t0=b*bar,mf=Math.max(...s.flows,1e-6),act=nodes.filter(n=>s.flows[n.i]>.05),q=.4+.6*Math.min(1,s.sent/cfg.flow);
+if(act.length)for(let j=0;j<div;j++){const n=act[Math.floor((j+b*.5+o.v*1.7)*act.length/div)%act.length],t=t0+j*bar/div,vel=(.15+.85*s.flows[n.i]/mf)*q,dd=Math.min(n.d,14);maxD=Math.max(maxD,n.d);
+ev.push({t,dur:bar/div*1.8,freq:hz(root*2,dd),vel,voice:"lead"});
+if(n.b>=2){branch++;for(let h=1;h<Math.min(n.b,4);h++)ev.push({t,dur:bar/div*3,freq:hz(root*2,dd+2*h),vel:vel*.45,voice:"harm"})}}
+const cnt=[0,0,0,0,0];s.m.forEach(m=>cnt[catOf(m)]++);cnt.forEach((c,i)=>{const sh=c/s.m.length;if(sh>.02){layers++;ev.push({t:t0,dur:bar*1.05,freq:hz(root/2,i*2),vel:sh,voice:"pad",cat:i})}})}
+return{events:ev,duration:bars*bar,meta:{bars,div,maxD,branch,layers,notes:ev.length},opts:o}}
+function graph(ctx){const bus=ctx.createGain(),master=ctx.createGain(),dl=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain(),an=ctx.createAnalyser();
+dl.delayTime.value=.28;fb.gain.value=.35;wet.gain.value=.28;an.fftSize=1024;
+bus.connect(master);bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);master.connect(an);an.connect(ctx.destination);return{bus,master,an}}
+function tone(ctx,g,type,freq,t,dur,peak,att,lp,det=0){const o=ctx.createOscillator(),e=ctx.createGain(),fl=ctx.createBiquadFilter();
+o.type=type;o.frequency.value=freq;o.detune.value=det;fl.type="lowpass";fl.frequency.value=lp;
+e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(peak,t+att);e.gain.exponentialRampToValueAtTime(.0001,t+dur);
+o.connect(fl);fl.connect(e);e.connect(g.bus);o.start(t);o.stop(t+dur+.05)}
+function schedule(ctx,g,events,key,at){const I=INSTR[key]||INSTR.pluck;
+for(const e of events){const t=at+e.t;
+if(e.voice==="pad"){const lp=500+e.cat*350;tone(ctx,g,"triangle",e.freq,t,e.dur,e.vel*.1,e.dur*.3,lp,-6);tone(ctx,g,"sine",e.freq*2,t,e.dur,e.vel*.04,e.dur*.3,lp,7)}
+else{const k=e.voice==="harm"?.6:1,d=Math.min(e.dur,I.dec*(e.voice==="harm"?1.6:1)+.1);
+tone(ctx,g,I.type,e.freq,t,d,e.vel*.22*k,.006,I.lp*k);if(I.part)tone(ctx,g,"sine",e.freq*I.part,t,d*.6,e.vel*.06*k,.004,9000)}}}
+return{INSTR,snap,order,compose,graph,schedule,catOf}})();
+
+const AudioExport=(()=>{
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function wav(buf){const ch=buf.numberOfChannels,n=buf.length,sr=buf.sampleRate,v=new DataView(new ArrayBuffer(44+n*ch*2)),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+s(0,"RIFF");v.setUint32(4,36+n*ch*2,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);s(36,"data");v.setUint32(40,n*ch*2,true);
+const d=[];for(let c=0;c<ch;c++)d.push(buf.getChannelData(c));let p=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){v.setInt16(p,Math.round(clamp(d[c][i],-1,1)*32767),true);p+=2}return new Uint8Array(v.buffer)}
+function crc32(u){const t=crc32.t||(crc32.t=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^c>>>1:c>>>1;return c>>>0}));let r=-1;for(const b of u)r=t[(r^b)&255]^r>>>8;return(r^-1)>>>0}
+function zip(name,data){const nb=new TextEncoder().encode(name),crc=crc32(data),L=30+nb.length,C=46+nb.length,out=new Uint8Array(L+data.length+C+22),v=new DataView(out.buffer),D=23930;
+v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(12,D,true);v.setUint32(14,crc,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,nb.length,true);out.set(nb,30);out.set(data,L);
+let p=L+data.length;v.setUint32(p,0x02014b50,true);v.setUint16(p+4,20,true);v.setUint16(p+6,20,true);v.setUint16(p+14,D,true);v.setUint32(p+16,crc,true);v.setUint32(p+20,data.length,true);v.setUint32(p+24,data.length,true);v.setUint16(p+28,nb.length,true);v.setUint32(p+42,0,true);out.set(nb,p+46);
+const e=p+C;v.setUint32(e,0x06054b50,true);v.setUint16(e+8,1,true);v.setUint16(e+10,1,true);v.setUint32(e+12,C,true);v.setUint32(e+16,L+data.length,true);return out}
+async function render(comp,vol,sr=44100){const oc=new OfflineAudioContext(2,Math.ceil((comp.duration+2.5)*sr),sr),g=Music.graph(oc);g.master.gain.value=vol;Music.schedule(oc,g,comp.events,comp.opts.instr,.05);return wav(await oc.startRendering())}
+async function save(bytes,base="aquacrop-soundscape"){const dl=await(window.claude&&window.claude.use?window.claude.use("downloads"):null);
+if(dl){await dl.save({filename:base+".zip",data:zip(base+".wav",bytes)});return"zip"}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));a.download=base+".wav";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return"wav"}
+return{wav,zip,crc32,render,save}})();
+
+const $=s=>document.querySelector(s),N=8,CELL=25;
+const CATS=[["Very Dry","#D9534F",20],["Dry","#F08A3C",35],["Optimal","#21865B",60],["Wet","#35B9C8",80],["Excess","#16508f",101]];
+const cat=m=>CATS.findIndex(c=>m<c[2]);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+const SIMS=[["Demo Field – North Block",201,"2026-11-18",0],["Orchard Row Trial",202,"2026-11-10",0],["Sandy Plot Stress Test",203,"2026-10-29",0],["Clay Basin Baseline",204,"2026-10-14",0]];
+let F,hist=[],sup=0,stored=0,sel=null,running=false,raf=0,name=SIMS[0][0];
+function gen(seed){const r=rng(seed);F=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)F.push({id:"Z"+(y*N+x+1),x,y,m:6+r()*62,d:0,need:20+r()*40,got:0,abs:.4+r()*.5});
+F.forEach(c=>c.d=c.m);hist=[];sup=0;stored=0;sel=null;running=false}
+// recursive water distribution: each zone keeps what it can absorb, passes 22% of the rest to each neighbour (12% lost per hop)
+function dist(x,y,amt,depth){if(amt<.4||depth>6||x<0||y<0||x>=N||y>=N)return;const c=F[y*N+x];
+const take=Math.min(amt*c.abs,Math.max(0,75-c.m));c.m+=take;c.got+=take;stored+=take;const rest=(amt-take)*.88;
+[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>dist(x+dx,y+dy,rest*.22,depth+1))}
+function tick(){const s=60;sup+=s;const before=stored;dist(N/2|0,N/2|0,s,0);F.forEach(c=>c.m=Math.max(0,c.m-.35));hist.push({s,u:stored-before});render()}
+const avg=()=>F.reduce((a,c)=>a+c.m,0)/F.length;
+function stat(l,v,sub,tip){return`<div class="card stat"><span title="${tip}">${l}</span><b>${v}</b><em>${sub}</em></div>`}
+function render(){const eff=sup?stored/sup*100:0;
+$("#stats").innerHTML=stat("Total Field Area",(N*N*CELL/10000).toFixed(2)+" ha",N*N+" zones × "+CELL+" m² (demo)","Sum of all zone areas")
++stat("Average Soil Moisture",avg().toFixed(1)+"%","Volumetric, simulated","Share of soil volume occupied by water")
++stat("Total Water Distributed",sup.toFixed(0)+" L",sup?hist.length+" ticks run":"Run a simulation","Water released from the central source")
++stat("Water Efficiency",sup?eff.toFixed(0)+"%":"–","Stored ÷ supplied (simulated)","Fraction of supplied water absorbed by zones rather than lost");
+const n=CATS.map(()=>0);F.forEach(c=>n[cat(c.m)]++);
+$("#bars").innerHTML=CATS.map((c,i)=>`<div class="bar"><span>${c[0]}</span><div><i style="width:${n[i]/F.length*100}%;background:${c[1]}"></i></div><b>${n[i]} zones</b></div>`).join("");
+chart();info()}
+function chart(){if(!hist.length){$("#chart").innerHTML='<div class="empty">No data yet. Run a simulation to see water distribution over time.</div>';return}
+const W=420,H=170,p=28,mx=Math.max(...hist.map(h=>h.s))*1.1,X=i=>p+i*(W-p-8)/Math.max(1,hist.length-1),Y=v=>H-p-v/mx*(H-p-10);
+const line=k=>hist.map((h,i)=>X(i)+","+Y(h[k])).join(" ");
+$("#chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Water supplied and absorbed per tick"><g stroke="currentColor" opacity=".15">${[0,.5,1].map(f=>`<line x1="${p}" x2="${W-8}" y1="${Y(mx*f)}" y2="${Y(mx*f)}"/>`).join("")}</g>
+<polyline fill="none" stroke="#35B9C8" stroke-width="2.5" points="${line("s")}"/><polyline fill="none" stroke="#21865B" stroke-width="2.5" points="${line("u")}"/>
+<text x="${p}" y="12" font-size="10" fill="currentColor" opacity=".7">litres per tick (simulated)</text></svg>
+<div class="legend"><span><i style="background:#35B9C8"></i>Supplied</span><span><i style="background:#21865B"></i>Absorbed</span></div>`}
+function info(){const c=sel!=null&&F[sel];$("#info").innerHTML=c?`<b>${c.id}</b> · ${CATS[cat(c.m)][0]}<br>Moisture ${c.m.toFixed(1)}% · Requirement ${c.need.toFixed(0)} L · Received ${c.got.toFixed(1)} L · Absorption rate ${(c.abs*100).toFixed(0)}%`:"Click a zone to inspect it."}
+const cv=$("#cv"),ctx=cv.getContext("2d");let S=0;
+function size(){const w=cv.parentElement.clientWidth-36,d=devicePixelRatio||1;S=w;cv.width=w*d;cv.height=w*d;cv.style.height=w+"px";ctx.setTransform(d,0,0,d,0,0);draw()}
+function draw(){ctx.clearRect(0,0,S,S);const g=S/N,mid=g*N/2;
+ctx.strokeStyle="#35B9C8";ctx.lineWidth=3;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(mid,0);ctx.lineTo(mid,S);ctx.moveTo(0,mid);ctx.lineTo(S,mid);ctx.stroke();ctx.globalAlpha=1;
+F.forEach((c,i)=>{const col=CATS[cat(c.d)][1],x=c.x*g,y=c.y*g;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x+2,y+2,g-4,g-4,6);ctx.fill();
+ctx.fillStyle="#ffffff";ctx.font="600 "+Math.max(9,g/4.2)+"px Manrope";ctx.textAlign="center";ctx.fillText(c.d.toFixed(0)+"%",x+g/2,y+g/2+4);
+if(i===sel){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke()}});
+ctx.fillStyle="#fff";ctx.strokeStyle="#123C2E";ctx.lineWidth=3;ctx.beginPath();ctx.arc(mid,mid,g*.16,0,7);ctx.fill();ctx.stroke()}
+function loop(){let moving=false;F.forEach(c=>{const d=c.m-c.d;if(Math.abs(d)>.05){c.d+=d*.15;moving=true}else c.d=c.m});draw();raf=(running||moving)?requestAnimationFrame(loop):0}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+function run(){if(running)return;running=true;$("#qa [data-a=run]").textContent="⏸ Pause Simulation";let n=0;const iv=setInterval(()=>{if(!running||n++>=24){clearInterval(iv);running=false;$("#qa [data-a=run]").textContent="▶ Run Simulation";if(n>24)toast("Simulation complete");return}tick();kick()},550)}
+cv.addEventListener("click",e=>{const r=cv.getBoundingClientRect(),g=r.width/N;sel=Math.floor((e.clientY-r.top)/g)*N+Math.floor((e.clientX-r.left)/g);info();draw()});
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function load(seed,nm){running=false;gen(seed);name=nm;$("#simname").textContent="Simulation: "+nm;$("#qa [data-a=run]").textContent="▶ Run Simulation";render();size();kick();toast("Loaded \u201c"+nm+"\u201d")}
+function recent(){$("#rt").innerHTML="<table><tr><th>Name</th><th>Date</th><th>Field size</th><th>Water usage</th><th>Avg moisture</th><th></th></tr>"+SIMS.map((s,i)=>{gen(s[1]);const m=avg();return`<tr><td>${s[0]}</td><td>${s[2]}</td><td>${(N*N*CELL/10000).toFixed(2)} ha</td><td>${(900+i*140)} L</td><td>${m.toFixed(1)}%</td><td><button class="btn s" data-v="${i}">View</button></td></tr>`}).join("")+"</table>"}
+
+const NAV=[["Dashboard","▦"],["Field Simulator","⌗"],["Soil Analytics","◔"],["Irrigation Optimizer","⚙"],["Soundscape Studio","♫"],["Reports","📋"],["Saved Simulations","▤"],["Settings","✱"]];
+$("#nav").innerHTML=NAV.map((n,i)=>`<button data-p="${i}" class="${i?"":""}">${n[1]} ${n[0]}</button>`).join("");
+document.querySelectorAll("#nav button")[0].classList.add("on");
+
+$("#qa").innerHTML=[["new","＋ Create New Field"],["run","▶ Run Simulation"],["snd","♫ Open Soundscape Studio"],["ana","◔ View Analytics"]].map(q=>`<button class="btn" data-a="${q[0]}">${q[1]}</button>`).join("");
+$("#legend").innerHTML=CATS.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join("")+'<span><i style="background:#35B9C8;height:3px;vertical-align:3px"></i>Irrigation line</span>';
+$("#qa").onclick=e=>{const a=e.target.dataset.a;if(a==="new")load(Date.now()%9999,"New Field "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}));if(a==="run"){running?(running=false):run()}};
+$("#newsim").onclick=()=>load(Date.now()%9999,"New Simulation");
+$("#reports").onclick=()=>show(5);
+$("#rt").onclick=e=>{const i=e.target.dataset.v;if(i!=null)load(SIMS[i][1],SIMS[i][0])};
+$("#bell").onclick=()=>toast("No new notifications");
+$("#menu").onclick=()=>$("#side").classList.toggle("open");
+$("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+addEventListener("resize",size);
+
+// Load Demo Simulation button (Section 15)
+const demoBtn=$("#loaddemo");
+if(demoBtn){demoBtn.onclick=()=>{
+  // Load demo: 8×8 field, mixed soil, central source, demand-based
+  const demoCfg={rows:8,cols:8,m0:30,abs:70,pool:3000,flow:120,depth:4,soil:"Loamy",w:80,h:80};
+  try{
+    Object.assign(Z,AquaEngine.create(demoCfg,rng(42)));Z.mode="demand";Z.rec=[];
+    name="Demo Simulation";$("#simname").textContent="Simulation: Demo Simulation";
+    // Run a few steps to show water distribution
+    for(let i=0;i<8;i++){const r=AquaEngine.step(Z,"demand");if(r.sent!==undefined)(Z.rec=Z.rec||[]).push(Music.snap(Z,r));if(r.done)break}
+    zStats();show(1);zSize();zKick();toast("Demo loaded with 8 simulation steps – explore the field, analytics, and soundscape!");
+  }catch(e){toast("Error: "+e.message)}
+}}
+
+const SOIL={Sandy:{a:1.3,e:.6},Loamy:{a:1,e:.35},Clay:{a:.6,e:.2}},D4=[[1,0],[-1,0],[0,1],[0,-1]],cl=(v,a=0,b=100)=>Math.min(b,Math.max(a,v));
+const FIELDS=[["w","Field width (m)",10,500,80],["h","Field height (m)",10,500,80],["rows","Rows",2,16,8],["cols","Columns",2,16,8],["m0","Initial moisture (%)",0,100,30],["abs","Absorption rate (%)",10,100,70],["pool","Water supply (L)",50,20000,3000],["flow","Flow rate (L/step)",5,500,120],["depth","Recursive depth",1,8,4]];
+const TIP={abs:"Share of delivered water a zone soaks up per step; the rest is runoff",depth:"Depth of region subdivision; water reaches up to 2× this many hops from the source",flow:"Litres released at the source each step"};
+const Z={running:false,raf:0,pulse:0,last:0,sel:null,cfg:null};
+$("#pSim").innerHTML=`<div class="sg"><div class="card"><h3>Field Controls</h3><div class="ff">${FIELDS.map(f=>`<label title="${TIP[f[0]]||""}">${f[1]}<input id="f_${f[0]}" type="number" min="${f[2]}" max="${f[3]}" value="${f[4]}"></label>`).join("")}<label>Soil type<select id="f_soil">${Object.keys(SOIL).map(s=>`<option ${s=="Loamy"?"selected":""}>${s}</option>`).join("")}</select></label></div>
+<div id="zerr" style="color:var(--red);font-size:12px;margin:8px 0"></div><label style="font-size:12px"><input type="checkbox" id="zsub" checked> Show recursive subdivision</label>
+<div class="bt"><button class="btn" id="zgen">Generate Field</button><button class="btn" id="zstart">▶ Start</button><button class="btn s" id="zpause">⏸ Pause</button><button class="btn s" id="zstep">Step</button><button class="btn s" id="zreset">↺ Reset</button></div><small id="zload" style="color:var(--mut)"></small></div>
+<div style="display:grid;gap:16px"><div class="card"><h3>Field Simulator <span class="tag">Simplified model</span></h3><canvas id="zcv"></canvas><div class="legend">${CATS.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join("")}<span>○ Water source</span><span>— Irrigation line</span></div></div>
+<div class="grid two" style="margin:0"><div class="card"><h3>Zone Inspector</h3><div id="zinfo" class="info"></div></div><div class="card"><h3>Run Summary</h3><div class="zs" id="zst"></div></div></div></div></div>`;
+function zRead(){const c={},err=[];FIELDS.forEach(([k,l,lo,hi])=>{const e=$("#f_"+k),v=+e.value;e.style.borderColor="";if(e.value===""||isNaN(v)||v<lo||v>hi){err.push(l+" must be "+lo+"–"+hi);e.style.borderColor="var(--red)"}else c[k]=["rows","cols","depth"].includes(k)?Math.round(v):v});c.soil=$("#f_soil").value;$("#zerr").textContent=err.join(" · ");return err.length?null:c}
+function zGen(){const c=zRead();if(!c){toast("Please fix the highlighted inputs");return}Z.running=false;$("#zload").textContent="Generating field…";setTimeout(()=>{try{Object.assign(Z,AquaEngine.create(c,rng(Date.now()%99999)));Z.sel=null}catch(e){$("#zload").textContent="";toast(e.message);return}zReset(true);$("#zload").textContent="";zSize();toast("Field generated: "+c.rows*c.cols+" zones")},250)}
+function zReset(q){Z.running=false;Z.cells.forEach(k=>{k.m=k.m0;k.got=0;k.flow=0});Z.pool=Z.cfg.pool;Z.rec=[];Z.step=0;Z.sup=0;Z.abs=0;zStats();zInfo();zKick();if(!q)toast("Simulation reset")}
+const def=AquaEngine.deficit;
+function zStep(){const r=AquaEngine.step(Z,Z.mode);if(r.sent!==undefined){(Z.rec=Z.rec||[]).push(Music.snap(Z,r));if(Z.rec.length>64)Z.rec.shift()}Z.pulse=performance.now()+600;zStats();zInfo();zKick();if(r.done){Z.running=false;toast(r.message)}}
+function zStats(){if(!$("#pAn").hidden)anRender();const v=[["Strategy",Z.mode||"demand"],["Step",Z.step],["Supplied",Z.sup.toFixed(0)+" L"],["Absorbed",Z.abs.toFixed(0)+" L"],["Lost (runoff)",(Z.sup-Z.abs).toFixed(0)+" L"],["Supply left",Z.pool.toFixed(0)+" L"],["Avg moisture",(Z.cells.reduce((a,k)=>a+k.m,0)/Z.cells.length).toFixed(1)+"%"]];$("#zst").innerHTML=v.map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join("")}
+function zInfo(){const k=Z.sel!=null&&Z.cells[Z.sel];$("#zinfo").innerHTML=k?`<b>${k.id}</b> · ${CATS[cat(k.m)][0]}<br>Moisture ${k.m.toFixed(1)}% · Target ${k.target.toFixed(0)}%<br>Water requirement ${def(k).toFixed(1)} L · Received ${k.got.toFixed(1)} L<br>Absorption rate ${(k.abs*100).toFixed(0)}%`:"Click a zone to inspect it."}
+function zSize(){const cv=$("#zcv"),W=cv.parentElement.clientWidth-36;if(W<=0||!Z.cfg)return;const d=devicePixelRatio||1,H=Math.min(W*1.1,Math.max(W*.5,W*Z.cfg.h/Z.cfg.w));Z.W=W;Z.H=H;cv.width=W*d;cv.height=H*d;cv.style.height=H+"px";cv.getContext("2d").setTransform(d,0,0,d,0,0);zKick()}
+const zKick=()=>{if(!Z.raf)Z.raf=requestAnimationFrame(zLoop)};
+function zLoop(t){let mv=false;Z.cells.forEach(k=>{const d=k.m-k.d;if(Math.abs(d)>.05){k.d+=d*.12;mv=true}else k.d=k.m});if(Z.running&&t-Z.last>550){Z.last=t;zStep()}zDraw(t);Z.raf=(Z.running||mv||t<Z.pulse)&&!$("#pSim").hidden?requestAnimationFrame(zLoop):0}
+function zDraw(t){if(!Z.W)return;const x=$("#zcv").getContext("2d"),{W,H,rows,cols}=Z,gx=W/cols,gy=H/rows,P=k=>[(k.x+.5)*gx,(k.y+.5)*gy],on=t<Z.pulse;x.clearRect(0,0,W,H);
+Z.cells.forEach(k=>{x.fillStyle=CATS[cat(k.d)][1];x.beginPath();x.roundRect(k.x*gx+1.5,k.y*gy+1.5,gx-3,gy-3,5);x.fill()});
+if($("#zsub").checked){x.strokeStyle="rgba(255,255,255,.8)";x.lineWidth=1.5;(function r(g){x.strokeRect(g.x*gx,g.y*gy,g.w*gx,g.h*gy);if(g.a){r(g.a);r(g.b)}})(Z.root)}
+Z.cells.forEach(k=>{if(!k.parent)return;const[a,b]=P(k.parent),[c,e]=P(k);x.strokeStyle="rgba(255,255,255,"+(k.flow>0?.95:.3)+")";x.lineWidth=k.flow>0?1.5+Math.min(4,k.flow/Z.cfg.flow*6):1;x.beginPath();x.moveTo(a,b);x.lineTo(c,e);x.stroke();if(on&&k.flow>0){const f=(t/600+k.i*.37)%1;x.fillStyle="#35B9C8";x.beginPath();x.arc(a+(c-a)*f,b+(e-b)*f,3,0,7);x.fill()}});
+if(gx>34){x.fillStyle="#fff";x.font="600 "+Math.min(13,gx/4)+"px Manrope";x.textAlign="center";Z.cells.forEach(k=>x.fillText(k.d.toFixed(0)+"%",(k.x+.5)*gx,(k.y+.85)*gy))}
+const[sx,sy]=P(Z.src);x.fillStyle="#fff";x.strokeStyle="#123C2E";x.lineWidth=3;x.beginPath();x.arc(sx,sy,Math.min(gx,gy)*.17,0,7);x.fill();x.stroke();
+if(Z.sel!=null){const k=Z.cells[Z.sel];x.strokeStyle="#fff";x.lineWidth=3;x.strokeRect(k.x*gx+3,k.y*gy+3,gx-6,gy-6)}}
+$("#zcv").onclick=e=>{const r=e.target.getBoundingClientRect();Z.sel=Math.floor((e.clientY-r.top)/(r.height/Z.rows))*Z.cols+Math.floor((e.clientX-r.left)/(r.width/Z.cols));zInfo();zKick()};
+$("#zgen").onclick=zGen;$("#zsub").onchange=zKick;$("#zreset").onclick=()=>zReset();$("#zpause").onclick=()=>{Z.running=false};
+$("#zstart").onclick=()=>{if(Z.pool<.5)return toast("Water supply exhausted – press Reset");Z.running=true;zKick()};
+$("#zstep").onclick=()=>{Z.running=false;zStep()};
+
+const PAGES=["pDash","pSim","pAn","pOp","pSd","pRep","pSav","pSet"];
+function show(p){Z.running=false;PAGES.forEach((id,i)=>{const el=$("#"+id);if(el)el.hidden=i!==p});document.querySelectorAll("#nav button").forEach((b,i)=>b.classList.toggle("on",i===p));$("#side").classList.remove("open");if(p===1){zSize();zKick()}else if(p===2)anRender();else if(p===3)opInit();else if(p===4)mInit();else if(p===5)repRender();else if(p===6)savRender();else if(p===0)size()}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)show(+b.dataset.p)};
+
+$("#pAn").innerHTML=`<div class="card" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">Soil Analytics</h3><small style="color:var(--mut)">Updates live from the Field Simulator. Values are simulated, not field measurements.</small></div><button class="btn" id="anGo">Open Field Simulator</button></div>
+<div class="grid stats" id="anSum"></div><div class="grid two"><div class="card"><h3>Soil Moisture Heatmap</h3><div class="hm" id="anHeat"></div><div class="legend">${CATS.map(c=>`<span><i style="background:${c[1]}"></i>${c[0]}</span>`).join("")}</div></div>
+<div class="card"><h3>Moisture Distribution</h3><div id="anDist"></div></div></div>
+<div class="grid"><div class="card"><h3>Water Requirement by Zone</h3><div id="anReq"></div></div>
+<div class="card cmp"><h3>Soil Comparison <span class="tag">Simulated results</span></h3><small style="color:var(--mut)">Same field and settings, demand-based irrigation, run for each soil type.</small><div class="rows" id="anCmp"></div><div class="bar2" id="anCb"></div></div></div>`;
+$("#anGo").onclick=()=>show(1);
+let anKey="",anData=[];
+function anRender(){const cs=Z.cells;if(!cs)return;const n=cs.length,avg=cs.reduce((a,k)=>a+k.m,0)/n,lo=cs.reduce((a,k)=>k.m<a.m?k:a),hi=cs.reduce((a,k)=>k.m>a.m?k:a),dfc=cs.reduce((a,k)=>a+def(k),0),exc=cs.reduce((a,k)=>a+Math.max(0,k.m-60),0);
+const sm=(l,v,s,t)=>`<div class="card stat"><span title="${t}">${l}</span><b>${v}</b><em>${s}</em></div>`;
+$("#anSum").innerHTML=sm("Average moisture",avg.toFixed(1)+"%",n+" zones","Mean moisture across all zones")+sm("Lowest moisture",lo.m.toFixed(1)+"%",lo.id,"The driest zone")+sm("Highest moisture",hi.m.toFixed(1)+"%",hi.id,"The wettest zone")+sm("Water deficit",dfc.toFixed(0)+" L","To reach every zone's target","Litres needed to bring each zone up to its target moisture")+sm("Excess water",exc.toFixed(0)+" L","Above the 60% optimal ceiling","Moisture above the optimal range, summed over zones");
+const hm=$("#anHeat");hm.style.gridTemplateColumns="repeat("+Z.cols+",1fr)";hm.innerHTML=cs.map(k=>`<div title="${k.id}: ${k.m.toFixed(1)}% · needs ${def(k).toFixed(1)} L" style="background:${CATS[cat(k.m)][1]}">${Z.cols<=12?k.m.toFixed(0):""}</div>`).join("");
+const cnt=CATS.map(()=>0);cs.forEach(k=>cnt[cat(k.m)]++);
+$("#anDist").innerHTML=CATS.map((c,i)=>`<div class="bar"><span>${c[0]}</span><div><i style="width:${cnt[i]/n*100}%;background:${c[1]}"></i></div><b style="width:90px">${(cnt[i]/n*100).toFixed(0)}% (${cnt[i]})</b></div>`).join("");
+const mx=Math.max(...cs.map(def));$("#anReq").innerHTML=mx<.05?'<div class="empty">Every zone has reached its target moisture.</div>':`<div class="rows"><svg viewBox="0 0 620 170" width="100%" style="min-width:420px" role="img" aria-label="Litres needed per zone"><text x="0" y="12" font-size="10" fill="currentColor" opacity=".7">litres needed per zone (max ${mx.toFixed(1)} L)</text>${cs.map((k,i)=>{const w=600/n,h=def(k)/mx*130;return`<rect x="${20+i*w}" y="${150-h}" width="${Math.max(1,w-1.5)}" height="${h}" rx="2" fill="${CATS[cat(k.m)][1]}"><title>${k.id}: ${def(k).toFixed(1)} L</title></rect>`}).join("")}<line x1="20" x2="620" y1="150" y2="150" stroke="currentColor" opacity=".3"/><text x="20" y="166" font-size="10" fill="currentColor" opacity=".7">Z1</text><text x="620" y="166" font-size="10" text-anchor="end" fill="currentColor" opacity=".7">Z${n}</text></svg></div>`;
+const key=JSON.stringify(Z.cfg);if(key!==anKey){anKey=key;anData=Object.keys(AquaEngine.SOIL).map(s=>({s,...AquaEngine.run({...Z.cfg,soil:s},"demand",7)}))}
+$("#anCmp").innerHTML="<table><tr><th>Soil</th><th>Steps</th><th>Water supplied</th><th>Utilization</th><th>Avg moisture</th><th>Under-watered zones</th></tr>"+anData.map(r=>`<tr><td><b>${r.s}</b>${r.s===Z.cfg.soil?" ✓":""}</td><td>${r.steps}</td><td>${r.supplied.toFixed(0)} L</td><td>${(r.utilization*100).toFixed(0)}%</td><td>${r.avgMoisture.toFixed(1)}%</td><td>${r.underWatered}</td></tr>`).join("")+"</table>";
+const bars=(t,f,mxv)=>`<div><b style="font-size:13px">${t}</b>${anData.map(r=>`<div class="bar"><span style="width:60px">${r.s}</span><div><i style="width:${f(r)/mxv*100}%;background:var(--a)"></i></div><b>${f(r).toFixed(0)}%</b></div>`).join("")}</div>`;
+$("#anCb").innerHTML=bars("Water utilization",r=>r.utilization*100,100)+bars("Average final moisture",r=>r.avgMoisture,100)}
+
+const STR={uniform:["Uniform","Equal water to every zone, regardless of need"],zone:["Zone-based","Water shared between regions by their total need, spread evenly inside each region"],demand:["Demand-based","Water goes to each zone in proportion to its current deficit"]};
+$("#pOp").innerHTML=`<div class="card"><h3 style="margin:0">Irrigation Optimizer <span class="tag">Simulated results</span></h3><small style="color:var(--mut)">Runs all three strategies on the same simulated field and water budget, using the recursive engine. Nothing here is hardcoded.</small>
+<div class="ff" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:12px"><label>Water supply (L)<input id="o_pool" type="number" min="50" max="20000" value="3000"></label><label>Initial moisture (%)<input id="o_m0" type="number" min="0" max="100" value="30"></label><label>Soil type<select id="o_soil">${Object.keys(SOIL).map(s=>`<option>${s}</option>`).join("")}</select></label></div>
+<div class="bt"><button class="btn" id="opRun">Run Comparison</button><button class="btn s" id="opApply" disabled>Use recommended in Field Simulator</button></div><small id="opMsg"></small></div><div id="opOut"></div>`;
+let opRes=null;
+function opInit(){if(!Z.cfg||opRes)return;$("#o_pool").value=Z.cfg.pool;$("#o_m0").value=Z.cfg.m0;$("#o_soil").value=Z.cfg.soil;opRun()}
+function opRun(){if(!Z.cfg)return toast("Generate a field first");const pool=+$("#o_pool").value,m0=+$("#o_m0").value,soil=$("#o_soil").value,msg=$("#opMsg"),err=[];
+if($("#o_pool").value===""||!(pool>=50&&pool<=20000))err.push("Water supply must be 50–20000 L");if($("#o_m0").value===""||!(m0>=0&&m0<=100))err.push("Initial moisture must be 0–100%");
+if(err.length){msg.style.color="var(--red)";msg.textContent=err.join(" · ");return toast(err[0])}
+msg.style.color="var(--mut)";msg.textContent="Running three simulations…";setTimeout(()=>{const cfg={...Z.cfg,pool,m0,soil},n=cfg.rows*cfg.cols;
+const rs=AquaEngine.compare(cfg,7).map(r=>({...r,score:40*r.utilization+30*(1-(r.underWatered+r.overWatered)/n)+20*(1-Math.min(r.stdDev,30)/30)+10*(1-r.supplied/pool)}));
+opRes={rs,pool,n,best:rs.reduce((a,r)=>r.score>a.score?r:a)};opShow();msg.textContent="";$("#opApply").disabled=false;toast("Comparison complete")},200)}
+function opShow(){const{rs,pool,n,best}=opRes,o=rs.filter(r=>r!==best).sort((a,b)=>b.score-a.score)[0],nm=r=>STR[r.mode][0],dw=o.supplied-best.supplied;
+const why=best.score-o.score<.5?`${nm(best)} and ${nm(o)} are within 0.5 points, so the choice is close.`:`${nm(best)} scored ${best.score.toFixed(1)} against ${o.score.toFixed(1)} for ${nm(o)}: it used ${Math.abs(dw).toFixed(0)} L ${dw>=0?"less":"more"} water, left ${best.underWatered+best.overWatered} zone(s) outside the target range (vs ${o.underWatered+o.overWatered}) and a moisture spread of ${best.stdDev.toFixed(1)} (vs ${o.stdDev.toFixed(1)}).`;
+const bars=(t,f,mx,u)=>`<div><b style="font-size:13px">${t}</b>${rs.map(r=>`<div class="bar"><span style="width:90px">${nm(r)}</span><div><i style="width:${Math.min(100,f(r)/mx*100)}%;background:${r===best?"var(--g)":"var(--a)"}"></i></div><b style="width:70px">${f(r).toFixed(u)}</b></div>`).join("")}</div>`;
+$("#opOut").innerHTML=`<div class="card" style="margin-top:16px;border-color:var(--g)"><h3>Recommended strategy: ${nm(best)} ★</h3><p style="margin:0 0 8px;font-size:14px">${why}</p><small style="color:var(--mut)">Score (0–100) = 40×utilization + 30×share of zones in range + 20×moisture balance + 10×water saved. Simulated, simplified model.</small></div>
+<div class="card" style="margin-top:16px"><h3>Strategy Comparison</h3><div class="rows"><table><tr><th>Strategy</th><th title="Litres released from the source">Water supplied</th><th title="Share of supplied water absorbed by the soil">Utilization</th><th title="Supplied minus absorbed: runoff and transport loss">Est. water loss</th><th title="Standard deviation of zone moisture; lower means more balanced">Moisture spread (σ)</th><th>Under-watered</th><th>Over-watered</th><th>Score</th></tr>
+${rs.map(r=>`<tr title="${STR[r.mode][1]}"><td><b>${nm(r)}</b>${r===best?" ★":""}</td><td>${r.supplied.toFixed(0)} L</td><td>${(r.utilization*100).toFixed(0)}%</td><td>${r.lost.toFixed(0)} L</td><td>${r.stdDev.toFixed(1)}</td><td>${r.underWatered}</td><td>${r.overWatered}</td><td><b>${r.score.toFixed(1)}</b></td></tr>`).join("")}</table></div></div>
+<div class="card" style="margin-top:16px"><h3>Charts</h3><div class="bar2" style="margin:0">${bars("Water supplied (L)",r=>r.supplied,pool,0)}${bars("Estimated water loss (L)",r=>r.lost,Math.max(...rs.map(r=>r.supplied))||1,0)}${bars("Moisture spread σ (lower is better)",r=>r.stdDev,Math.max(...rs.map(r=>r.stdDev))||1,1)}${bars("Zones outside target range",r=>r.underWatered+r.overWatered,n,0)}</div></div>`}
+$("#opRun").onclick=opRun;$("#opApply").onclick=()=>{Z.mode=opRes.best.mode;toast(nm0(Z.mode)+" irrigation will be used in the Field Simulator");zStats()};
+const nm0=m=>STR[m][0];
+
+const M={comp:null,ctx:null,g:null,state:"idle",t0:0,raf:0,v:0,vol:.7,url:null,W:0,H:260};
+$("#pSd").innerHTML=`<div class="studio"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><h3 style="margin:0;font-size:18px">Soundscape Studio</h3><small style="color:#8fb0a3">Music composed from the recursive irrigation simulation. Nothing is random or pre-recorded.</small></div><span id="mLive" class="chip"></span></div>
+<canvas id="mcv" style="margin-top:14px;cursor:default"></canvas>
+<div class="bt"><button class="btn" id="mGen">Generate Music</button><button class="btn" id="mPlay">▶ Play</button><button class="btn s" id="mPause">⏸ Pause</button><button class="btn s" id="mStop">■ Stop</button><button class="btn s" id="mRegen">↻ Regenerate</button><button class="btn s" id="mExp">Export WAV</button></div>
+<div class="ff" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:10px"><label>Volume<input id="mVol" type="range" min="0" max="100" value="70"></label><label>Tempo: <span id="mBpmL">90</span> BPM<input id="mBpm" type="range" min="60" max="140" value="90"></label><label>Duration: <span id="mDurL">30</span> s<input id="mDur" type="range" min="10" max="120" step="5" value="30"></label><label>Instrument<select id="mIns">${Object.entries(Music.INSTR).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("")}</select></label></div>
+<div id="mMsg" style="font-size:13px;margin-top:10px;color:#8fb0a3;min-height:18px"></div><div class="mm" id="mMeta"></div><audio id="mAud" controls hidden style="width:100%;margin-top:12px"></audio></div>`;
+const mSet=(t,err)=>{const e=$("#mMsg");e.style.color=err?"#ff8a85":"#8fb0a3";e.textContent=t};
+function mLive(){$("#mLive").textContent=Z.cells?`● Live · ${Z.cells.length} zones · ${Z.rec&&Z.rec.length?Z.rec.length+" simulation steps recorded":"no steps run yet"} · ${Z.mode||"demand"} strategy`:"No field loaded"}
+function mGenerate(){if(!Z.cells)return mSet("Generate a field in the Field Simulator first.",1);
+let f=Z,rec=Z.rec&&Z.rec.length?Z.rec:null,src="the steps you ran in the Field Simulator";
+if(!rec){f=structuredClone(Z);f.cells.forEach(k=>{k.m=k.m0;k.got=0;k.flow=0});f.pool=f.cfg.pool;f.step=0;rec=[];for(let i=0;i<16;i++){const r=AquaEngine.step(f,f.mode);if(r.sent!==undefined)rec.push(Music.snap(f,r));if(r.done)break}src="a fresh run of the current field (no steps recorded yet)"}
+if(!rec.length)return mSet("The simulation moved no water, so there is nothing to sonify. Raise recursive depth or supply.",1);
+M.comp=Music.compose(f,rec,{bpm:+$("#mBpm").value,dur:+$("#mDur").value,instr:$("#mIns").value,v:M.v});const c=M.comp,m=c.meta;
+$("#mMeta").innerHTML=[["Rhythm",m.div+" notes/bar","from flow "+f.cfg.flow+" L/step"],["Structure",m.bars+" bars","from "+rec.length+" simulation steps"],["Pitch",m.maxD+" hops deep","deeper zone = higher note"],["Harmony",m.branch+" chords","from network branching"],["Ambient",m.layers+" pad layers","from moisture distribution"],["Length",c.duration.toFixed(1)+" s",m.notes+" events"]].map(a=>`<div>${a[0]}<b>${a[1]}</b>${a[2]}</div>`).join("");
+mSet("Composed from "+src+".");mLive();mDraw()}
+function mPlay(){if(!M.comp){mGenerate();if(!M.comp)return}
+if(M.state==="playing")return;if(M.state==="paused"){M.ctx.resume();M.state="playing";mSet("Playing…");return mLoop()}
+const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return mSet("Web Audio is not supported in this browser.",1);
+M.ctx=new AC();M.ctx.resume();M.g=Music.graph(M.ctx);M.g.master.gain.value=M.vol;M.t0=M.ctx.currentTime+.1;Music.schedule(M.ctx,M.g,M.comp.events,M.comp.opts.instr,M.t0);M.state="playing";mSet("Playing…");mLoop()}
+function mPause(){if(M.state!=="playing")return;M.ctx.suspend();M.state="paused";mSet("Paused");mDraw()}
+function mStop(){cancelAnimationFrame(M.raf);M.raf=0;if(M.ctx){const c=M.ctx,g=M.g;try{g.master.gain.setTargetAtTime(0,c.currentTime,.03)}catch(e){}setTimeout(()=>c.close().catch(()=>{}),200);M.ctx=null;M.g=null}M.state="idle";mDraw();mSet("Stopped")}
+function mLoop(){cancelAnimationFrame(M.raf);const f=()=>{mDraw();if(M.state==="playing"&&M.ctx){if(M.ctx.currentTime-M.t0>M.comp.duration+1.5){mStop();mSet("Finished");return}M.raf=requestAnimationFrame(f)}};f()}
+function mDraw(){if($("#pSd").hidden)return;const cv=$("#mcv"),d=devicePixelRatio||1,W=cv.parentElement.clientWidth-36;if(W<=0)return;
+if(cv.width!==Math.round(W*d)){M.W=W;cv.width=W*d;cv.height=M.H*d;cv.style.height=M.H+"px"}
+const x=cv.getContext("2d"),H=M.H,rh=H*.62,c=M.comp;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0f2a24");gr.addColorStop(1,"#0b1412");x.fillStyle=gr;x.fillRect(0,0,W,H);
+if(!c){x.fillStyle="#8fb0a3";x.font="600 14px Manrope";x.textAlign="center";x.fillText("Press Generate Music to compose from the simulation",W/2,H/2);return}
+const X=t=>t/c.duration*W,Y=f=>rh-6-Math.max(0,Math.log(f/100)/Math.log(16))*(rh-14);
+c.events.forEach(e=>{if(e.voice==="pad"){x.fillStyle=CATS[e.cat][1];x.globalAlpha=.35;x.fillRect(X(e.t),Y(e.freq),Math.max(2,X(e.dur)),6)}else{x.fillStyle=e.voice==="lead"?"#35B9C8":"#21865B";x.globalAlpha=.35+.65*Math.min(1,e.vel);x.fillRect(X(e.t),Y(e.freq),Math.max(2,Math.min(X(e.dur),24)),4)}});x.globalAlpha=1;
+if(M.ctx&&M.state!=="idle"){const px=X(Math.min(c.duration,Math.max(0,M.ctx.currentTime-M.t0)));x.fillStyle="#fff";x.fillRect(px,0,2,rh)}
+const mid=rh+(H-rh)/2,an=M.g&&M.g.an;x.strokeStyle="#35B9C8";x.lineWidth=1.5;x.beginPath();
+if(an&&M.state==="playing"){const f=new Uint8Array(an.frequencyBinCount),t=new Uint8Array(an.fftSize);an.getByteFrequencyData(f);an.getByteTimeDomainData(t);x.fillStyle="#21865B";x.globalAlpha=.35;for(let i=0;i<64;i++){const h=f[i]/255*(H-rh-8);x.fillRect(i*W/64,H-4-h,W/64-2,h)}x.globalAlpha=1;
+for(let i=0;i<t.length;i++){const px=i*W/t.length,py=mid+(t[i]-128)/128*(H-rh)/2;i?x.lineTo(px,py):x.moveTo(px,py)}}else{x.moveTo(0,mid);x.lineTo(W,mid)}x.stroke()}
+async function mExport(){if(!M.comp){mGenerate();if(!M.comp)return}const b=$("#mExp");b.disabled=true;mSet("Rendering audio offline…");
+try{const bytes=await AudioExport.render(M.comp,M.vol),au=$("#mAud");if(M.url)URL.revokeObjectURL(M.url);M.url=URL.createObjectURL(new Blob([bytes],{type:"audio/wav"}));au.src=M.url;au.hidden=false;
+const how=await AudioExport.save(bytes);mSet(how==="zip"?"Exported aquacrop-soundscape.zip containing the WAV file.":"Exported aquacrop-soundscape.wav. If no download started, save it from the player below.");toast("WAV exported")}
+catch(e){mSet(e&&e.code==="declined"?"Export cancelled.":"Export failed: "+(e&&e.message||e),1)}b.disabled=false}
+function mInit(){mLive();mDraw()}
+$("#mGen").onclick=()=>{M.v=0;mStop();mGenerate()};$("#mRegen").onclick=()=>{const was=M.state==="playing";mStop();M.v++;mGenerate();if(was)mPlay()};
+$("#mPlay").onclick=mPlay;$("#mPause").onclick=mPause;$("#mStop").onclick=mStop;$("#mExp").onclick=mExport;
+$("#mVol").oninput=e=>{M.vol=e.target.value/100;if(M.g)M.g.master.gain.setTargetAtTime(M.vol,M.ctx.currentTime,.02)};
+[["mBpm","mBpmL"],["mDur","mDurL"],["mIns"]].forEach(([i,l])=>$("#"+i).oninput=()=>{if(l)$("#"+l).textContent=$("#"+i).value;if(M.comp)mSet("Settings changed – press Regenerate to apply.")});
+addEventListener("resize",()=>{zSize();mDraw()});
+$("#qa").addEventListener("click",e=>{if(e.target.dataset.a==="new")show(1);if(e.target.dataset.a==="ana")show(2);if(e.target.dataset.a==="snd")show(4)});
+
+/* Simulation Reports Page (Section 10 of master.txt) */
+$("#pRep").innerHTML=`<div class="card" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">Simulation Reports</h3><small style="color:var(--mut)">Summary of the most recent simulation run. All values are simulated.</small></div>
+<div class="bt" style="margin:0"><button class="btn s" id="repCsv">Export CSV</button><button class="btn s" id="repPdf">Export as Text Report</button></div></div>
+<div id="repBody"><div class="empty">Run a simulation in the Field Simulator first.</div></div>`;
+
+function repRender(){
+  if(!Z.cells||!Z.step){$("#repBody").innerHTML='<div class="empty">Run a simulation in the Field Simulator first.</div>';return}
+  const cs=Z.cells,n=cs.length,avg=cs.reduce((a,k)=>a+k.m,0)/n,lo=cs.reduce((a,k)=>k.m<a.m?k:a),hi=cs.reduce((a,k)=>k.m>a.m?k:a);
+  const dfc=cs.reduce((a,k)=>a+def(k),0),exc=cs.reduce((a,k)=>a+Math.max(0,k.m-60),0),eff=Z.sup?Z.abs/Z.sup*100:0;
+  const cnt=CATS.map(()=>0);cs.forEach(k=>cnt[cat(k.m)]++);
+  const sm=(l,v,s)=>`<div class="card stat"><span>${l}</span><b>${v}</b><em>${s}</em></div>`;
+
+  let stratHtml='';
+  if(Z.cfg){
+    try{
+      const rs=AquaEngine.compare(Z.cfg,7);
+      stratHtml=`<div class="card" style="margin-top:16px"><h3>Strategy Comparison</h3><div class="rows"><table><tr><th>Strategy</th><th>Supplied</th><th>Utilization</th><th>Lost</th><th>Avg Moisture</th><th>Under-watered</th></tr>
+${rs.map(r=>`<tr><td><b>${r.mode}</b></td><td>${r.supplied.toFixed(0)} L</td><td>${(r.utilization*100).toFixed(0)}%</td><td>${r.lost.toFixed(0)} L</td><td>${r.avgMoisture.toFixed(1)}%</td><td>${r.underWatered}</td></tr>`).join('')}
+</table></div></div>`;
+    }catch(e){}
+  }
+
+  const recText=Z.cfg?`<b>Rows:</b> ${Z.cfg.rows} · <b>Columns:</b> ${Z.cfg.cols} · <b>Soil:</b> ${Z.cfg.soil} · <b>Initial moisture:</b> ${Z.cfg.m0}% · <b>Water supply:</b> ${Z.cfg.pool} L · <b>Flow rate:</b> ${Z.cfg.flow} L/step · <b>Recursive depth:</b> ${Z.cfg.depth}`:'N/A';
+
+  $("#repBody").innerHTML=`
+<div class="card" style="margin-top:16px"><h3>Simulation Overview</h3><div class="grid stats" style="margin:0">
+${sm('Steps Run',Z.step,'simulation ticks')}${sm('Water Supplied',Z.sup.toFixed(0)+' L','from central source')}${sm('Water Absorbed',Z.abs.toFixed(0)+' L','stored in soil')}${sm('Water Efficiency',eff.toFixed(0)+'%','absorbed ÷ supplied')}</div></div>
+<div class="card" style="margin-top:16px"><h3>Field Configuration</h3><p style="font-size:14px">${recText}</p></div>
+<div class="card" style="margin-top:16px"><h3>Moisture Distribution</h3>
+${CATS.map((c,i)=>`<div class="bar"><span>${c[0]}</span><div><i style="width:${cnt[i]/n*100}%;background:${c[1]}"></i></div><b style="width:90px">${(cnt[i]/n*100).toFixed(0)}% (${cnt[i]})</b></div>`).join('')}</div>
+<div class="card" style="margin-top:16px"><h3>Field Health Summary</h3><div class="grid stats" style="margin:0">
+${sm('Average moisture',avg.toFixed(1)+'%',n+' zones')}${sm('Lowest moisture',lo.m.toFixed(1)+'%',lo.id)}${sm('Highest moisture',hi.m.toFixed(1)+'%',hi.id)}${sm('Water deficit',dfc.toFixed(0)+' L','to reach all targets')}${sm('Excess water',exc.toFixed(0)+' L','above 60% ceiling')}</div></div>
+<div class="card" style="margin-top:16px"><h3>Irrigation Efficiency</h3><div class="grid stats" style="margin:0">
+${sm('Total supplied',Z.sup.toFixed(0)+' L','from source')}${sm('Total absorbed',Z.abs.toFixed(0)+' L','by zones')}${sm('Total lost',(Z.sup-Z.abs).toFixed(0)+' L','runoff + transport')}${sm('Remaining supply',Z.pool.toFixed(0)+' L','unused')}</div></div>
+${stratHtml}
+<div class="card" style="margin-top:16px"><h3>Recommendations</h3><ul style="font-size:14px;padding-left:18px;margin:8px 0">
+${dfc>50?'<li>Water deficit is high ('+dfc.toFixed(0)+' L). Consider increasing water supply or flow rate.</li>':'<li>Water deficit is low. The current supply is adequate.</li>'}
+${exc>20?'<li>Some zones have excess moisture ('+exc.toFixed(0)+' L above optimal). Consider reducing water or switching to demand-based irrigation.</li>':''}
+${eff<60?'<li>Water efficiency is below 60%. Try demand-based irrigation for better targeting.</li>':'<li>Water efficiency is good at '+eff.toFixed(0)+'%.</li>'}
+<li>These recommendations are based on the simulated model and should not be taken as agricultural advice.</li>
+</ul></div>`;
+}
+
+$("#repCsv").onclick=()=>{
+  if(!Z.cells||!Z.step)return toast('Run a simulation first');
+  const hdr='Zone ID,X,Y,Moisture (%),Target (%),Water Received (L),Absorption Rate,Status';
+  const rows=Z.cells.map(k=>[k.id,k.x,k.y,k.m.toFixed(2),k.target.toFixed(2),k.got.toFixed(2),(k.abs*100).toFixed(0),CATS[cat(k.m)][0]].join(','));
+  const csv=hdr+'\n'+rows.join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='aquacrop-zones.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('CSV exported');
+};
+
+$("#repPdf").onclick=()=>{
+  if(!Z.cells||!Z.step)return toast('Run a simulation first');
+  const cs=Z.cells,n=cs.length,avg=cs.reduce((a,k)=>a+k.m,0)/n,eff=Z.sup?Z.abs/Z.sup*100:0;
+  const cnt=CATS.map(()=>0);cs.forEach(k=>cnt[cat(k.m)]++);
+  let txt='AQUACROP SIMULATION REPORT\n'+'='.repeat(40)+'\nGenerated: '+new Date().toLocaleString()+'\n\n';
+  txt+='FIELD CONFIGURATION\n'+'-'.repeat(30)+'\n';
+  if(Z.cfg)txt+=`Rows: ${Z.cfg.rows}  Columns: ${Z.cfg.cols}  Soil: ${Z.cfg.soil}\nInitial Moisture: ${Z.cfg.m0}%  Supply: ${Z.cfg.pool} L  Flow: ${Z.cfg.flow} L/step  Depth: ${Z.cfg.depth}\n`;
+  txt+='\nSIMULATION RESULTS\n'+'-'.repeat(30)+'\n';
+  txt+=`Steps: ${Z.step}  Supplied: ${Z.sup.toFixed(0)} L  Absorbed: ${Z.abs.toFixed(0)} L  Lost: ${(Z.sup-Z.abs).toFixed(0)} L  Efficiency: ${eff.toFixed(0)}%\n`;
+  txt+=`Average Moisture: ${avg.toFixed(1)}%\n\n`;
+  txt+='MOISTURE DISTRIBUTION\n'+'-'.repeat(30)+'\n';
+  CATS.forEach((c,i)=>{txt+=`${c[0].padEnd(12)} ${cnt[i]} zones (${(cnt[i]/n*100).toFixed(0)}%)\n`});
+  txt+='\nZONE DATA\n'+'-'.repeat(30)+'\n';
+  txt+='ID       X  Y  Moisture  Target  Received  Absorption  Status\n';
+  cs.forEach(k=>{txt+=`${k.id.padEnd(8)} ${k.x}  ${k.y}  ${k.m.toFixed(1).padStart(7)}%  ${k.target.toFixed(0).padStart(5)}%  ${k.got.toFixed(1).padStart(8)} L  ${(k.abs*100).toFixed(0).padStart(9)}%  ${CATS[cat(k.m)][0]}\n`});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='aquacrop-report.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('Report exported');
+};
+
+/* Saved Simulations Page (Section 11 of master.txt) – uses LocalStorage */
+const STORE_KEY='aquacrop_saved';
+function savLoad(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||[]}catch(e){return[]}}
+function savWrite(arr){try{localStorage.setItem(STORE_KEY,JSON.stringify(arr))}catch(e){toast('Storage error: '+e.message)}}
+
+$("#pSav").innerHTML=`<div class="card" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h3 style="margin:0">Saved Simulations</h3><small style="color:var(--mut)">Manage your saved irrigation simulations. Stored in your browser's LocalStorage.</small></div>
+<button class="btn" id="savCur">Save Current Simulation</button></div>
+<div id="savList" style="margin-top:16px"></div>`;
+
+function savRender(){
+  const sims=savLoad();
+  if(!sims.length){$("#savList").innerHTML='<div class="card"><div class="empty">No saved simulations yet. Run a simulation and press "Save Current Simulation".</div></div>';return}
+  $("#savList").innerHTML='<div class="card"><div class="rows"><table><tr><th>Name</th><th>Date</th><th>Field</th><th>Soil</th><th>Steps</th><th>Avg Moisture</th><th></th></tr>'+
+    sims.map((s,i)=>`<tr><td><b>${esc(s.name)}</b></td><td>${s.date||'–'}</td><td>${s.cfg?s.cfg.rows+'×'+s.cfg.cols:'–'}</td><td>${s.cfg?s.cfg.soil:'–'}</td><td>${s.step||0}</td><td>${s.avgM?s.avgM.toFixed(1)+'%':'–'}</td>
+<td style="white-space:nowrap"><button class="btn s" data-si="${i}" data-sa="load" title="Load this simulation">Load</button> <button class="btn s" data-si="${i}" data-sa="rename" title="Rename">✎</button> <button class="btn s" data-si="${i}" data-sa="dup" title="Duplicate">⧉</button> <button class="btn s" data-si="${i}" data-sa="del" title="Delete" style="color:var(--red)">✕</button></td></tr>`).join('')+'</table></div></div>';
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function savCurrent(){
+  if(!Z.cells||!Z.cfg)return toast('Generate a field first');
+  const nm=prompt('Simulation name:',name||'Untitled');if(!nm)return;
+  const sims=savLoad();
+  const avg=Z.cells.reduce((a,k)=>a+k.m,0)/Z.cells.length;
+  sims.unshift({name:nm,date:new Date().toLocaleDateString(),cfg:{...Z.cfg},step:Z.step,sup:Z.sup,abs:Z.abs,pool:Z.pool,avgM:avg,
+    cellData:Z.cells.map(k=>({m:k.m,m0:k.m0,got:k.got,target:k.target,abs:k.abs})),mode:Z.mode||'demand'});
+  savWrite(sims);savRender();toast('Simulation saved as "'+nm+'"');
+}
+
+function savAction(idx,action){
+  const sims=savLoad();if(idx<0||idx>=sims.length)return;
+  if(action==='del'){
+    if(!confirm('Delete "'+sims[idx].name+'"?'))return;
+    sims.splice(idx,1);savWrite(sims);savRender();toast('Deleted');
+  } else if(action==='rename'){
+    const nm=prompt('New name:',sims[idx].name);if(!nm)return;
+    sims[idx].name=nm;savWrite(sims);savRender();toast('Renamed');
+  } else if(action==='dup'){
+    const cp=JSON.parse(JSON.stringify(sims[idx]));cp.name+=' (copy)';cp.date=new Date().toLocaleDateString();
+    sims.splice(idx+1,0,cp);savWrite(sims);savRender();toast('Duplicated');
+  } else if(action==='load'){
+    const s=sims[idx];
+    if(!s.cfg)return toast('This saved simulation has no field configuration');
+    try{
+      Object.assign(Z,AquaEngine.create(s.cfg,rng(42)));
+      Z.mode=s.mode||'demand';Z.rec=[];
+      if(s.cellData&&s.cellData.length===Z.cells.length){
+        Z.cells.forEach((k,i)=>{k.m=s.cellData[i].m;k.m0=s.cellData[i].m0;k.d=k.m;k.got=s.cellData[i].got;k.target=s.cellData[i].target;k.abs=s.cellData[i].abs});
+      }
+      Z.step=s.step||0;Z.sup=s.sup||0;Z.abs=s.abs||0;Z.pool=s.pool!=null?s.pool:Z.cfg.pool;
+      name=s.name;$("#simname").textContent='Simulation: '+s.name;
+      zStats();zInfo();show(1);zSize();zKick();
+      toast('Loaded "'+s.name+'"');
+    }catch(e){toast('Failed to load: '+e.message)}
+  }
+}
+
+$("#savCur").onclick=savCurrent;
+$("#savList").onclick=e=>{const b=e.target.closest('button[data-si]');if(b)savAction(+b.dataset.si,b.dataset.sa)};
+
+/* Settings Page (Section 3 of master.txt) */
+$("#pSet").innerHTML=`<div class="card"><h3 style="margin:0">Settings</h3><small style="color:var(--mut)">Customize your AquaCrop experience.</small></div>
+<div class="grid" style="max-width:600px">
+<div class="card"><h3>Appearance</h3><div class="ff">
+<label>Theme<select id="setTheme"><option value="auto">System default</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<label>Accent colour<select id="setAccent"><option value="green">Green (default)</option><option value="blue">Aqua Blue</option></select></label>
+</div></div>
+<div class="card"><h3>Simulation Defaults</h3><div class="ff">
+<label>Default soil type<select id="setDSoil"><option>Loamy</option><option>Sandy</option><option>Clay</option></select></label>
+<label>Default irrigation strategy<select id="setDStrat"><option value="demand">Demand-based</option><option value="zone">Zone-based</option><option value="uniform">Uniform</option></select></label>
+<label>Default recursive depth<input id="setDDepth" type="number" min="1" max="8" value="4"></label>
+<label>Default water supply (L)<input id="setDPool" type="number" min="50" max="20000" value="3000"></label>
+</div></div>
+<div class="card"><h3>Data Management</h3>
+<div class="bt"><button class="btn s" id="setClear" style="color:var(--red)">Clear All Saved Simulations</button><button class="btn s" id="setExAll">Export All Saved Data (JSON)</button><button class="btn s" id="setImport">Import Saved Data (JSON)</button></div>
+<input type="file" id="setFile" accept=".json" hidden>
+</div>
+<div class="card"><h3>About</h3><p style="font-size:14px;margin:0"><b>AquaCrop</b> – Intelligent Irrigation Simulator<br>Smarter Water. Healthier Crops.<br><br>Version 1.0.0<br>Built for the Recursive Soundscapes hackathon.<br>All simulation results are for demonstration purposes.</p></div>
+</div>`;
+
+(function(){
+  const pref=k=>{try{return localStorage.getItem('aq_'+k)}catch(e){return null}};
+  const setPref=(k,v)=>{try{localStorage.setItem('aq_'+k,v)}catch(e){}};
+
+  // restore saved prefs
+  const th=pref('theme');if(th&&th!=='auto')document.documentElement.dataset.theme=th;
+  if(th)$("#setTheme").value=th;
+  const ds=pref('dsoil');if(ds)$("#setDSoil").value=ds;
+  const dst=pref('dstrat');if(dst)$("#setDStrat").value=dst;
+  const dd=pref('ddepth');if(dd)$("#setDDepth").value=dd;
+  const dp=pref('dpool');if(dp)$("#setDPool").value=dp;
+
+  $("#setTheme").onchange=e=>{
+    const v=e.target.value;setPref('theme',v);
+    if(v==='auto')delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme=v;
+    toast('Theme set to '+v);
+  };
+  $("#setAccent").onchange=e=>{
+    const v=e.target.value;setPref('accent',v);
+    document.documentElement.style.setProperty('--g',v==='blue'?'#35B9C8':'#21865B');
+    toast('Accent updated');
+  };
+  $("#setDSoil").onchange=e=>setPref('dsoil',e.target.value);
+  $("#setDStrat").onchange=e=>setPref('dstrat',e.target.value);
+  $("#setDDepth").onchange=e=>{const v=Math.max(1,Math.min(8,+e.target.value));e.target.value=v;setPref('ddepth',v)};
+  $("#setDPool").onchange=e=>{const v=Math.max(50,Math.min(20000,+e.target.value));e.target.value=v;setPref('dpool',v)};
+
+  $("#setClear").onclick=()=>{if(!confirm('Delete all saved simulations?'))return;try{localStorage.removeItem(STORE_KEY)}catch(e){}toast('Saved simulations cleared')};
+  $("#setExAll").onclick=()=>{
+    const data={saved:savLoad(),prefs:{theme:pref('theme'),dsoil:pref('dsoil'),dstrat:pref('dstrat'),ddepth:pref('ddepth'),dpool:pref('dpool')}};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='aquacrop-data.json';document.body.appendChild(a);a.click();a.remove();toast('Data exported');
+  };
+  $("#setImport").onclick=()=>$("#setFile").click();
+  $("#setFile").onchange=e=>{
+    const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(d.saved)savWrite(d.saved);if(d.prefs){Object.entries(d.prefs).forEach(([k,v])=>{if(v!=null)setPref(k,v)})}toast('Data imported successfully')}catch(er){toast('Invalid file: '+er.message)}};
+    r.readAsText(f);e.target.value='';
+  };
+})();
+
+recent();load(SIMS[0][1],SIMS[0][0]);zGen();toast("Demo data loaded – press Run Simulation");
+
+</script></body></html>

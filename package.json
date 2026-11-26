@@ -1,0 +1,12 @@
+{
+  "name": "aquacrop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AquaCrop - Intelligent Irrigation Simulator (recursive irrigation engine + procedural soundscapes)",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test tests/integration.test.js",
+    "build:single": "node scripts/build-single.mjs"
+  },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}

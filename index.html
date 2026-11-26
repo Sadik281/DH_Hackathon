@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaCrop – Intelligent Irrigation Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="src/styles.css"></head><body>
+<div class="app">
+<aside id="side"><div class="logo"><i>💧</i>AquaCrop</div><nav id="nav"></nav></aside>
+<main>
+<header><button class="ib" id="menu" aria-label="Menu">☰</button><b>AquaCrop</b><span class="sim" id="simname"></span>
+<button class="ib" id="bell" aria-label="Notifications">🔔</button><button class="ib" id="theme" aria-label="Toggle theme">◐</button><div class="av" title="Profile placeholder">AC</div></header>
+<div class="wrap" id="pDash">
+<section class="hero"><div><h1>Welcome to AquaCrop</h1><p>Monitor, simulate, and optimize your irrigation system.</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn w" id="newsim">New Simulation</button><button class="btn o" id="reports">View Reports</button><button class="btn" id="loaddemo" style="background:#E7A83E;color:#3a2a05">Load Demo Simulation</button></div></section>
+<div class="grid stats" id="stats"></div>
+<div class="grid two">
+<div class="card"><h3>Field Overview <span class="tag">Demo data</span></h3><canvas id="cv"></canvas>
+<div class="legend" id="legend"></div><div class="info" id="info">Click a zone to inspect it.</div></div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><h3>Irrigation Performance</h3><div id="chart"></div></div>
+<div class="card"><h3>Soil Moisture Overview</h3><div id="bars"></div></div></div></div>
+<div class="grid"><div class="card" id="recent"><h3>Recent Simulations <span class="tag">Demo data</span></h3><div class="rows" id="rt"></div></div>
+<div class="card"><h3>Quick Actions</h3><div class="grid qa" style="margin:0" id="qa"></div></div></div>
+</div>
+<div class="wrap" id="pSim" hidden></div>
+<div class="wrap" id="pAn" hidden></div>
+<div class="wrap" id="pOp" hidden></div>
+<div class="wrap" id="pSd" hidden></div>
+<div class="wrap" id="pRep" hidden></div>
+<div class="wrap" id="pSav" hidden></div>
+<div class="wrap" id="pSet" hidden></div>
+</main></div>
+<div id="toast"></div>
+<script src="src/engine/recursiveEngine.js"></script>
+<script src="src/audio/musicEngine.js"></script>
+<script src="src/audio/audioExport.js"></script>
+<script src="src/app/core.js"></script>
+<script src="src/app/dashboard.js"></script>
+<script src="src/app/simulator.js"></script>
+<script src="src/app/navigation.js"></script>
+<script src="src/app/analytics.js"></script>
+<script src="src/app/optimizer.js"></script>
+<script src="src/app/studio.js"></script>
+<script src="src/app/reports.js"></script>
+<script src="src/app/saved.js"></script>
+<script src="src/app/settings.js"></script>
+<script src="src/app/main.js"></script>
+</body></html>
